@@ -97,7 +97,7 @@ function Set-TitleBarColor {
     param(
         [Parameter(Mandatory = $true)]$WpfWindow,
         [Parameter(Mandatory = $true)][string]$CaptionHex,
-        [string]$TextHex = "#F9FAFB",
+        [string]$TextHex = "#E4E4E7",
         [switch]$Animate
     )
 
@@ -137,15 +137,15 @@ function Set-TitleBarColor {
 function Get-TitleToneColor {
     param([ValidateSet("Scanning", "Clean", "XboxWarn", "Blocked", "Critical", "Info", "Warn", "Error", "Confirm")][string]$Tone)
     switch ($Tone) {
-        "Scanning" { "#1E3A5F" }
-        "Info"     { "#1E3A5F" }
-        "Clean"    { "#14532D" }
-        "Confirm"  { "#14532D" }
-        "XboxWarn" { "#78350F" }
-        "Warn"     { "#78350F" }
-        "Blocked"  { "#7F1D1D" }
-        "Error"    { "#7F1D1D" }
-        "Critical" { "#581C87" }
+        "Scanning" { "#1C2330" }
+        "Info"     { "#1C2330" }
+        "Clean"    { "#1B2A22" }
+        "Confirm"  { "#1B2A22" }
+        "XboxWarn" { "#2E2619" }
+        "Warn"     { "#2E2619" }
+        "Blocked"  { "#2E1C1E" }
+        "Error"    { "#2E1C1E" }
+        "Critical" { "#2E1C1E" }
     }
 }
 function Import-WpfWindowXaml {

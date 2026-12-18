@@ -74,8 +74,6 @@ function Show-AppDialog {
         }
     }
 
-    Set-TitleBarColor -WpfWindow $dlg -CaptionHex (Get-TitleToneColor -Tone $Tone)
-
     $btnOk.Content     = if ($OkText) { $OkText } else { Get-Text -Key "Common.OK" }
     $btnCancel.Content = if ($CancelText) { $CancelText } else { Get-Text -Key "Common.Cancel" }
 
@@ -175,7 +173,6 @@ function Show-XboxRepairDialog {
             $xboxDlgBanner.BorderBrush   = Get-Brush "#52525B"
             $xboxDlgIconBadge.Background = Get-Brush "#27272A"
             Set-PathGeometry -PathElement $xboxDlgIconPath -IconKey "Info"
-            Set-TitleBarColor -WpfWindow $dlg -CaptionHex "#27272A" -Animate
             $txtXboxDlgTitle.Text = Get-Text -Key "XboxDlg.BannerSkippedTitle"
             $txtXboxDlgSub.Text   = Get-Text -Key "XboxDlg.BannerSkippedSub"
         } elseif ($report.IsHealthy) {
@@ -183,7 +180,6 @@ function Show-XboxRepairDialog {
             $xboxDlgBanner.BorderBrush   = Get-Brush "#15803D"
             $xboxDlgIconBadge.Background = Get-Brush "#14532D"
             Set-PathGeometry -PathElement $xboxDlgIconPath -IconKey "ShieldCheck"
-            Set-TitleBarColor -WpfWindow $dlg -CaptionHex "#14532D" -Animate
             $txtXboxDlgTitle.Text = Get-Text -Key "XboxDlg.BannerHealthyTitle"
             $txtXboxDlgSub.Text   = Get-Text -Key "XboxDlg.BannerHealthySub"
         } else {
@@ -191,7 +187,6 @@ function Show-XboxRepairDialog {
             $xboxDlgBanner.BorderBrush   = Get-Brush "#D97706"
             $xboxDlgIconBadge.Background = Get-Brush "#78350F"
             Set-PathGeometry -PathElement $xboxDlgIconPath -IconKey "Alert"
-            Set-TitleBarColor -WpfWindow $dlg -CaptionHex "#78350F" -Animate
             $txtXboxDlgTitle.Text = Get-Text -Key "XboxDlg.BannerWarnTitle" -FormatArgs @($report.WarningCount)
             $txtXboxDlgSub.Text   = Get-Text -Key "XboxDlg.BannerWarnSub"
         }
