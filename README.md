@@ -50,10 +50,14 @@ The scan uses heuristic matching and may flag legitimate software. Review result
 <summary>One-click launch</summary>
 
 ```powershell
-irm https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1 | iex
+$bootstrapperPath = Join-Path $env:TEMP 'OneClick.ps1'
+Invoke-WebRequest -UseBasicParsing `
+  'https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1' `
+  -OutFile $bootstrapperPath
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrapperPath
 ```
 
-The bootstrapper script is fetched from `main`; it then downloads and runs the latest published stable Release in `%LOCALAPPDATA%\Forza-Preflight-Checker`. Review the script first: this command executes code downloaded from the Internet. Temporary download files are removed after the run; interrupted downloads older than two days are cleaned up on the next launch. A published Release is required.
+The bootstrapper script is fetched from `main`; it then downloads and runs the latest published stable Release in `%LOCALAPPDATA%\Forza-Preflight-Checker`. Review the script first: these commands download and execute code from the Internet. `-ExecutionPolicy Bypass` applies only to the new PowerShell process and does not change your saved execution policy. Temporary download files are removed after the run; interrupted downloads older than two days are cleaned up on the next launch. A published Release is required.
 
 </details>
 

@@ -3,7 +3,11 @@
     Forza Preflight Checker - one-click bootstrapper
 
     Usage:
-      irm https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1 | iex
+      $bootstrapperPath = Join-Path $env:TEMP 'OneClick.ps1'
+      Invoke-WebRequest -UseBasicParsing `
+        'https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1' `
+        -OutFile $bootstrapperPath
+      powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrapperPath
 
     The bootstrapper fetches the latest published stable GitHub Release, copies
     it to the current user's local application data directory, then runs the

@@ -71,10 +71,14 @@ This project is fully portable and requires no installer:
 The bootstrapper script itself is fetched from `main`; it queries GitHub for the latest published stable Release, downloads that tagged source to `%LOCALAPPDATA%`, and runs it locally. This is required because the checker uses multiple relative PowerShell modules and XAML files. A published Release is required.
 
 ```powershell
-irm https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1 | iex
+$bootstrapperPath = Join-Path $env:TEMP 'OneClick.ps1'
+Invoke-WebRequest -UseBasicParsing `
+  'https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1' `
+  -OutFile $bootstrapperPath
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrapperPath
 ```
 
-The bootstrapper preserves `Logs/` and `user-settings.json`, and removes obsolete files recorded in its install manifest; unrelated files are left untouched. It deletes its download folder after each run, and removes marked interrupted-download folders older than two days on the next run. Review the bootstrapper before running it; `irm ... | iex` executes code from `main` downloaded from the Internet. The application code itself comes from the latest stable Release. For a manually auditable run, download a release or clone the repository and use `Launch.bat` instead.
+The bootstrapper preserves `Logs/` and `user-settings.json`, and removes obsolete files recorded in its install manifest; unrelated files are left untouched. It deletes its download folder after each run, and removes marked interrupted-download folders older than two days on the next run. Review the bootstrapper before running it; these commands download and execute code from the Internet. `-ExecutionPolicy Bypass` applies only to the new PowerShell process and does not change your saved execution policy. The application code itself comes from the latest stable Release. For a manually auditable run, download a release or clone the repository and use `Launch.bat` instead.
 
 ---
 

@@ -71,10 +71,14 @@
 bootstrapper 腳本本身從 `main` 取得；它會向 GitHub 查詢最新已發布的正式 Release，下載該 tag 的原始碼至 `%LOCALAPPDATA%` 後在本機啟動。這是必要的，因為檢查器依賴多個相對路徑的 PowerShell 模組與 XAML 檔案。使用前必須已有正式 Release。
 
 ```powershell
-irm https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1 | iex
+$bootstrapperPath = Join-Path $env:TEMP 'OneClick.ps1'
+Invoke-WebRequest -UseBasicParsing `
+  'https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1' `
+  -OutFile $bootstrapperPath
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrapperPath
 ```
 
-更新時會保留 `Logs/` 與 `user-settings.json`，並依安裝清單移除過期程式檔；其他非管理檔案不會刪除。每次執行結束會刪除本次下載資料夾；中斷下載留下且超過兩天的標記暫存，會在下次啟動時清除。請先檢查 bootstrapper；`irm ... | iex` 會直接執行從 `main` 下載的程式碼，而真正執行的應用程式則來自最新正式 Release。若要先審查應用程式內容，建議直接下載 Release；若要審查 bootstrapper，請 clone 專案後使用 `Launch.bat`。
+更新時會保留 `Logs/` 與 `user-settings.json`，並依安裝清單移除過期程式檔；其他非管理檔案不會刪除。每次執行結束會刪除本次下載資料夾；中斷下載留下且超過兩天的標記暫存，會在下次啟動時清除。請先檢查 bootstrapper；以上指令會下載並執行網路上的程式碼。`-ExecutionPolicy Bypass` 僅套用於新啟動的 PowerShell 程序，不會修改已儲存的執行原則；真正執行的應用程式則來自最新正式 Release。若要先審查應用程式內容，建議直接下載 Release；若要審查 bootstrapper，請 clone 專案後使用 `Launch.bat`。
 
 ---
 

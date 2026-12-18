@@ -50,10 +50,14 @@ Forza Horizon 6 啟動前檢查工具，可掃描常見的模組、修改器、�
 <summary>一鍵啟動</summary>
 
 ```powershell
-irm https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1 | iex
+$bootstrapperPath = Join-Path $env:TEMP 'OneClick.ps1'
+Invoke-WebRequest -UseBasicParsing `
+  'https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1' `
+  -OutFile $bootstrapperPath
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File $bootstrapperPath
 ```
 
-bootstrapper 腳本本身從 `main` 取得；它會再下載並執行最新已發布的正式 Release，安裝於 `%LOCALAPPDATA%\Forza-Preflight-Checker`。請先檢查腳本；此命令會直接執行網路下載的程式碼。正常結束時會刪除下載暫存；若下載中斷，超過兩天的暫存會在下次啟動時清理。使用前必須已有正式 Release。
+bootstrapper 腳本本身從 `main` 取得；它會再下載並執行最新已發布的正式 Release，安裝於 `%LOCALAPPDATA%\Forza-Preflight-Checker`。請先檢查腳本；以上指令會下載並執行網路上的程式碼。`-ExecutionPolicy Bypass` 僅套用於新啟動的 PowerShell 程序，不會修改已儲存的執行原則。正常結束時會刪除下載暫存；若下載中斷，超過兩天的暫存會在下次啟動時清理。使用前必須已有正式 Release。
 
 </details>
 
