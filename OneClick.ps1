@@ -10,6 +10,7 @@
     release entry point locally so its relative modules and XAML files are available.
 #>
 
+& {
 [CmdletBinding()]
 param(
     [switch]$CheckOnly,
@@ -297,3 +298,4 @@ try {
 } finally {
     Remove-TemporaryDownload
 }
+} @args

@@ -14,7 +14,7 @@ Forza Horizon 6 啟動前檢查工具，可掃描常見的模組、修改器、�
 
 ## 快速開始
 
-1. [下載最新版原始碼](https://github.com/ianlyo/Forza-Preflight-Checker/archive/refs/heads/main.zip)並解壓縮。
+1. 前往[最新正式 Release](https://github.com/ianlyo/Forza-Preflight-Checker/releases/latest)，下載 **Source code (zip)** 並解壓縮。
 2. 雙擊 `Launch.bat`。
 3. 檢視掃描結果；只有在您確認後才會啟動遊戲。
 

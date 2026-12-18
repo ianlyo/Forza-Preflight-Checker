@@ -14,7 +14,7 @@ A portable Windows pre-launch checker for Forza Horizon 6. It scans for common m
 
 ## Quick start
 
-1. [Download the latest source](https://github.com/ianlyo/Forza-Preflight-Checker/archive/refs/heads/main.zip) and extract it.
+1. Download the [latest Release](https://github.com/ianlyo/Forza-Preflight-Checker/releases/latest), then choose **Source code (zip)** and extract it.
 2. Double-click `Launch.bat`.
 3. Review the results. The game only launches after you confirm.
 
