@@ -2,6 +2,24 @@
 # Dark-Mode Confirmation Dialogs & Xbox Repair Diagnostics Dialog
 # ==============================================================================
 
+function Remove-StaleRepairToolDownloads {
+    param(
+        [int]$RetentionDays = 7,
+        [string]$TempRoot = ""
+    )
+
+    $tempRoot = if ($TempRoot) { $TempRoot } else { [System.IO.Path]::GetTempPath() }
+    $cutoff = (Get-Date).AddDays(-[Math]::Max(1, $RetentionDays))
+    foreach ($directory in @(Get-ChildItem -LiteralPath $tempRoot -Directory -Force -ErrorAction SilentlyContinue)) {
+        $ownershipMarker = Join-Path $directory.FullName '.forza-preflight-temp'
+        if ($directory.Name -notmatch '^Forza-Preflight-RepairTool-[0-9a-f]{32}$' -or
+            $directory.LastWriteTime -ge $cutoff -or -not (Test-Path -LiteralPath $ownershipMarker -PathType Leaf)) {
+            continue
+        }
+        try { Remove-Item -LiteralPath $directory.FullName -Recurse -Force -ErrorAction Stop } catch {}
+    }
+}
+
 function Show-AppDialog {
     <#
     .SYNOPSIS
@@ -128,6 +146,7 @@ function Show-XboxRepairDialog {
         [scriptblock]$OnRescanStarted
     )
 
+    Remove-StaleRepairToolDownloads
     $cfg = Get-PreflightAppConfig
     $dlg = Import-WpfWindowXaml -XamlFileName "XboxRepairDialog.xaml"
     $dlg.Owner = $OwnerWindow
@@ -260,7 +279,10 @@ function Show-XboxRepairDialog {
         $pnlRepairProgress.Visibility = [System.Windows.Visibility]::Visible
         $txtRepairProgress.Text = Get-Text -Key "XboxDlg.Downloading"
 
-        $tempExe = Join-Path ([System.IO.Path]::GetTempPath()) "GamingRepairTool.exe"
+        $repairTempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("Forza-Preflight-RepairTool-{0}" -f ([guid]::NewGuid().ToString("N")))
+        $tempExe = Join-Path $repairTempDir "GamingRepairTool.exe"
+        New-Item -ItemType Directory -Path $repairTempDir -Force | Out-Null
+        New-Item -ItemType File -Path (Join-Path $repairTempDir '.forza-preflight-temp') -Force | Out-Null
         $syncState = [hashtable]::Synchronized(@{
             Phase     = "Downloading"
             IsDone    = $false
@@ -289,6 +311,10 @@ function Show-XboxRepairDialog {
                     if (Test-Path -LiteralPath $OutFile) {
                         Remove-Item -LiteralPath $OutFile -Force -ErrorAction SilentlyContinue
                     }
+                    $failedDirectory = Split-Path -Parent $OutFile
+                    if ($failedDirectory -and (Test-Path -LiteralPath $failedDirectory -PathType Container)) {
+                        Remove-Item -LiteralPath $failedDirectory -Recurse -Force -ErrorAction SilentlyContinue
+                    }
                     $Sync.Success = $false
                     $Sync.ErrorText = "SIGNATURE_INVALID:$($sig.Status)"
                 } else {
@@ -297,6 +323,10 @@ function Show-XboxRepairDialog {
             } catch {
                 $Sync.Success = $false
                 $Sync.ErrorText = $_.Exception.Message
+                $failedDirectory = Split-Path -Parent $OutFile
+                if ($failedDirectory -and (Test-Path -LiteralPath $failedDirectory -PathType Container)) {
+                    Remove-Item -LiteralPath $failedDirectory -Recurse -Force -ErrorAction SilentlyContinue
+                }
             } finally {
                 $Sync.IsDone = $true
             }

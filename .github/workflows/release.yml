@@ -1,0 +1,48 @@
+name: Create date-based release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected commit
+        uses: actions/checkout@v4
+
+      - name: Require main branch
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Releases must be run from the main branch." >&2
+            exit 1
+          fi
+
+      - name: Generate UTC-date and UTC+8-time version
+        id: version
+        run: |
+          utc_date=$(date -u +'%Y.%m.%d')
+          utc8_time=$(TZ=Asia/Taipei date +'%H%M%S')
+          echo "tag=v${utc_date}-${utc8_time}+0800" >> "$GITHUB_OUTPUT"
+
+      - name: Prevent duplicate release tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Wait a few seconds and run the workflow again." >&2
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false

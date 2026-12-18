@@ -1,5 +1,15 @@
 # Third-Party Notices
 
+## Font Awesome Free Brands
+
+- Icon: `xbox` brand icon used in the UI.
+- Creator: Fonticons, Inc. (Font Awesome).
+- Source: https://fontawesome.com/icons/xbox
+- License: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
+- Changes: Adapted from the SVG for use as WPF path geometry and recolored for the UI.
+
+Attribution: Xbox icon by Font Awesome, licensed under CC BY 4.0. Changes were made to adapt it for this application. The Xbox name and logo are Microsoft's trademarks; this project is unofficial and is not affiliated with or endorsed by Microsoft.
+
 ## Lucide Icons
 
 - Source: https://github.com/lucide-icons/lucide
