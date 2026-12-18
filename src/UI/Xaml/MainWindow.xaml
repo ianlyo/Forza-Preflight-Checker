@@ -38,7 +38,7 @@
                     </Grid.ColumnDefinitions>
 
                     <Border x:Name="StatusIconBadge" Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#273244" Margin="0,0,14,0" VerticalAlignment="Center">
-                        <Path x:Name="StatusIconPath" Width="20" Height="20" Stretch="Uniform" Fill="#F9FAFB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Path x:Name="StatusIconPath" Width="20" Height="20" Stretch="Uniform" Stroke="#F9FAFB" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
@@ -148,12 +148,14 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse x:Name="XboxDot" Width="8" Height="8" Fill="#71717A" VerticalAlignment="Center" Margin="2,0,9,0"/>
+                    <Ellipse x:Name="XboxDot" Width="8" Height="8" Fill="#71717A" VerticalAlignment="Center" Margin="0,0,9,0"/>
                     <TextBlock x:Name="TxtXboxStatus" Text="" FontSize="12.5" Foreground="#E4E4E7" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <CheckBox x:Name="ChkSkipXbox" Content="" VerticalAlignment="Center" Margin="12,0,12,0"/>
-                    <Button x:Name="BtnXboxRepair" Content="" Padding="11,4" FontSize="12"/>
+                    <Button x:Name="BtnXboxRepair" Padding="11,4" FontSize="12">
+                        <TextBlock x:Name="TxtXboxRepairButton" VerticalAlignment="Center"/>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -250,8 +252,7 @@
                 <!-- Scanning Overlay -->
                 <StackPanel x:Name="PnlScanningState" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Visible">
                     <Border Width="44" Height="44" CornerRadius="22" Background="#17253B" BorderBrush="#0284C7" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,10">
-                        <Path Width="20" Height="20" Stretch="Uniform" Fill="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"
-                              Data="M12,2A10,10 0 1,0 22,12H20A8,8 0 1,1 12,4V2Z"/>
+                        <Path Data="M21,12 A9,9 0 1,1 14.78,3.44" Width="24" Height="24" Stretch="Uniform" Stroke="#38BDF8" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock x:Name="TxtScanningTitle" Text="" FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="TxtScanningSub" Text="" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -260,8 +261,7 @@
                 <!-- Empty / Clean Overlay -->
                 <StackPanel x:Name="PnlEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed">
                     <Border x:Name="EmptyIconBadge" Width="44" Height="44" CornerRadius="22" Background="#082F1A" BorderBrush="#15803D" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,10">
-                        <Path x:Name="EmptyIconPath" Width="20" Height="20" Stretch="Uniform" Fill="#4ADE80" HorizontalAlignment="Center" VerticalAlignment="Center"
-                              Data="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"/>
+                        <Path x:Name="EmptyIconPath" Width="24" Height="24" Stretch="Uniform" Stroke="#4ADE80" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock x:Name="TxtEmptyState" Text="" FontSize="13.5" FontWeight="SemiBold" Foreground="#E4E4E7" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="TxtEmptySub" Text="" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
@@ -285,8 +285,18 @@
             <Button x:Name="BtnCloseSelected" Grid.Column="0" Style="{StaticResource DangerButton}" Margin="0,0,8,0" IsEnabled="False"/>
             <Button x:Name="BtnCloseAll" Grid.Column="1" Style="{StaticResource DangerButton}" Margin="0,0,8,0" IsEnabled="False"/>
 
-            <Button x:Name="BtnRescan" Grid.Column="3" Margin="0,0,8,0"/>
-            <Button x:Name="BtnLaunch" Grid.Column="4" Style="{StaticResource PrimaryLaunchButton}" IsEnabled="False"/>
+            <Button x:Name="BtnRescan" Grid.Column="3" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal">
+                    <Path x:Name="MainRescanIcon" Width="16" Height="16" Stretch="Uniform" Stroke="#F4F4F5" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtRescan" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BtnLaunch" Grid.Column="4" Style="{StaticResource PrimaryLaunchButton}" IsEnabled="False">
+                <StackPanel Orientation="Horizontal">
+                    <Path x:Name="MainLaunchIcon" Width="14" Height="14" Stretch="Uniform" Stroke="#F4F4F5" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtLaunch" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
         </Grid>
     </Grid>
 </Window>

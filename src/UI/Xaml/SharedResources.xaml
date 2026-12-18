@@ -228,9 +228,11 @@
                                 BorderThickness="1.2"
                                 VerticalAlignment="Center">
                             <Path x:Name="CheckMark"
-                                  Data="M 3 8 L 6.5 11.5 L 13 4.5"
+                                  Width="13" Height="13"
+                                  Stretch="Uniform"
+                                  Data="M20,6 L9,17 L4,12"
                                   Stroke="#FFFFFF"
-                                  StrokeThickness="1.8"
+                                  StrokeThickness="2"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
                                   StrokeLineJoin="Round"
@@ -316,10 +318,16 @@
                                                 <ColumnDefinition Width="26"/>
                                             </Grid.ColumnDefinitions>
                                             <Path Grid.Column="1"
+                                                  Data="M6,9 L12,15 L18,9"
+                                                  Width="12" Height="12"
+                                                  Stretch="Uniform"
+                                                  Stroke="#D4D4D8"
+                                                  StrokeThickness="2"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"
                                                   HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center"
-                                                  Data="M 0 0 L 4 4 L 8 0 Z"
-                                                  Fill="#D4D4D8"/>
+                                                  VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
                                     <ControlTemplate.Triggers>

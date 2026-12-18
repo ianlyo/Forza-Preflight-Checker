@@ -12,6 +12,7 @@ param(
     [string]$Platform = "",
     [string]$CustomLaunchPath = "",
     [int]$AutoCloseGuiSeconds = 0,
+    [int[]]$CloseProcessIds = @(),
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraArgs
 )
@@ -131,6 +132,20 @@ try {
         -NoConsole:(-not $CheckOnly -and -not $KeepConsole)
 
     $selfPids = Get-SelfProcessLineage
+
+    # A previously non-elevated GUI may have already received explicit close
+    # confirmation before relaunching through UAC. Complete that same action in
+    # the elevated instance instead of making the user click Close again.
+    $pendingClosePids = @($CloseProcessIds | Where-Object {
+        [int]$_ -gt 0 -and -not ($selfPids -contains [int]$_)
+    } | Select-Object -Unique)
+    foreach ($pendingPid in $pendingClosePids) {
+        if (Close-TargetProcess -TargetPid $pendingPid) {
+            Write-LocalizedLog -Zh "已以系統管理員權限關閉程序 PID $pendingPid。" -En "Closed process PID $pendingPid with administrator privileges." -Level "INFO"
+        } else {
+            Write-LocalizedLog -Zh "仍無法關閉程序 PID $pendingPid。" -En "Still unable to close process PID $pendingPid." -Level "WARN"
+        }
+    }
 
     if ($CheckOnly) {
         $scan = Invoke-EnvironmentScan -SkipXbox ([bool]$script:UserSettings.SkipXboxCheck) -SelfPids $selfPids

@@ -113,7 +113,42 @@ Launch.bat
 
 ---
 
-## 7. 專案結構
+## 7. 操作畫面
+
+以下截圖展示主要使用流程，點擊各區段標題即可展開查看：
+
+<details>
+<summary>掃描進行中</summary>
+
+![五階段環境掃描進行中](docs/screenshots/01-scan-in-progress.png)
+
+</details>
+
+<details>
+<summary>全部檢查通過</summary>
+
+![環境乾淨的啟動前檢查結果](docs/screenshots/02-clean-result.png)
+
+</details>
+
+<details>
+<summary>偵測到阻擋風險</summary>
+
+![偵測到執行中程序的阻擋風險](docs/screenshots/03-blocking-risk.png)
+
+</details>
+
+<details>
+<summary>Xbox 環境診斷</summary>
+
+![Xbox 與遊戲服務診斷結果](docs/screenshots/04-xbox-diagnostics.png)
+
+</details>
+
+
+---
+
+## 8. 專案結構
 
 ```text
 Forza-Preflight-Checker/
@@ -123,6 +158,8 @@ Forza-Preflight-Checker/
 ├── Launch.bat                           # Windows 批次雙擊啟動器（純 ASCII，CRLF）
 ├── README.md                           # 英文版說明文件
 ├── README_zh-TW.md                     # 繁體中文說明文件（本文件）
+├── docs/
+│   └── screenshots/                     # README 使用的操作畫面截圖
 ├── .gitattributes                      # 固定 .ps1/.xaml/.bat 使用 CRLF 換行
 ├── .gitignore                          # Git 忽略規則（排除 Logs/*.log、user-settings.json 與暫存檔）
 ├── src/
@@ -152,7 +189,7 @@ Forza-Preflight-Checker/
 
 ---
 
-## 8. PowerShell 執行原則與自我測試
+## 9. PowerShell 執行原則與自我測試
 
 Windows 預設的 PowerShell 執行原則常會阻止直接執行 `.ps1` 腳本。`Launch.bat` 透過以下單次工作階段參數啟動：
 ```bat
@@ -169,7 +206,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 9. 常見問題
+## 10. 常見問題
 
 1. **偵測到核心驅動殘留（如 `dbk64`、`cedriver`），關閉程式後重新掃描仍然存在？**
    - 核心驅動無法透過一般結束程序卸載，請儲存工作後選擇開始功能表的「重新啟動」完整重開機。
@@ -182,7 +219,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 10. 錯誤處理與記錄檔
+## 11. 錯誤處理與記錄檔
 
 - **結束代碼規範**：
   - `0`：環境檢查通過（或使用者已確認啟動遊戲）。
@@ -195,7 +232,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 11. 安全性說明
+## 12. 安全性說明
 
 - **不自動提權、不自動啟動遊戲**：不強制要求系統管理員權限，且所有關閉程序、啟動遊戲與下載官方修復工具的動作皆須經使用者按下「確定」後才會執行。
 - **官方工具數位簽章驗證**：下載 `GamingRepairTool.exe` 後會先驗證 Microsoft 數位簽章有效才允許啟動；若驗證未通過會立即刪除暫存檔並中止執行。
@@ -203,6 +240,8 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 12. 授權資訊
+## 13. 授權資訊
 
-本專案之授權條款待專案擁有者最終確認後補充於此處。
+本專案原始程式碼採用 [MIT License](LICENSE)。第三方素材仍依其各自授權條款使用。
+
+UI 中的 Xbox 品牌圖示改編自 [Font Awesome Free Brands](https://fontawesome.com/icons/xbox)，其 SVG 圖示採 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)；署名與修改資訊見 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。Xbox 名稱與標誌是 Microsoft 的商標；本專案為非官方工具，與 Microsoft 無關，亦未獲其背書。專案與圖示授權均不授予 Microsoft 商標權；重新散布含此標誌的版本前，請確認 Microsoft 現行品牌規範與所需授權。

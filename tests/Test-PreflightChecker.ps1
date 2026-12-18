@@ -102,10 +102,23 @@ Assert-True -Condition ($badLocKeys.Count -eq 0) -Name "Localization single-lang
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
 . (Join-Path $srcRoot "UI\Theme.ps1")
 
+$invalidIconKeys = @($script:IconGeometries.Keys | Where-Object {
+    try {
+        [void][System.Windows.Media.Geometry]::Parse($script:IconGeometries[$_])
+        $false
+    } catch {
+        $true
+    }
+})
+Assert-True -Condition ($script:IconGeometries.Count -gt 0 -and $invalidIconKeys.Count -eq 0) -Name "All Lucide icon geometries parse" -Details ($invalidIconKeys -join ", ")
+
 $mainWin = Import-WpfWindowXaml -XamlFileName "MainWindow.xaml"
-$expectedMainNames = @("StatusBanner", "StageStepperGrid", "LstIssues", "TabFilterAll", "TabFilterBlocking", "TabFilterXbox", "BtnCopySummary", "BtnOpenLogs", "BtnLaunch", "ScanProgressBar", "PnlScanningState", "PnlEmptyState")
+$expectedMainNames = @("StatusBanner", "StageStepperGrid", "LstIssues", "TabFilterAll", "TabFilterBlocking", "TabFilterXbox", "BtnCopySummary", "BtnOpenLogs", "BtnLaunch", "ScanProgressBar", "PnlScanningState", "PnlEmptyState", "MainRescanIcon", "MainLaunchIcon", "TxtXboxRepairButton", "TxtRescan", "TxtLaunch")
 $missingMainNames = @($expectedMainNames | Where-Object { $null -eq $mainWin.FindName($_) })
 Assert-True -Condition ($missingMainNames.Count -eq 0) -Name "MainWindow.xaml parses with all required controls" -Details ($missingMainNames -join ", ")
+$mainRescanIcon = $mainWin.FindName("MainRescanIcon")
+Set-IconGeometry -PathElement $mainRescanIcon -IconKey "Refresh"
+Assert-True -Condition ($mainRescanIcon -is [System.Windows.Shapes.Path] -and $mainRescanIcon.Data.ToString() -eq ([System.Windows.Media.Geometry]::Parse($script:IconGeometries.Refresh)).ToString()) -Name "Refresh icon uses embedded Lucide geometry"
 $mainWin.Close()
 
 $appDlg = Import-WpfWindowXaml -XamlFileName "AppDialog.xaml"
@@ -113,7 +126,9 @@ Assert-True -Condition ($null -ne $appDlg.FindName("ToneBar") -and $null -ne $ap
 $appDlg.Close()
 
 $xboxDlg = Import-WpfWindowXaml -XamlFileName "XboxRepairDialog.xaml"
-Assert-True -Condition ($null -ne $xboxDlg.FindName("LstXboxComponents") -and $null -ne $xboxDlg.FindName("PnlRepairProgress")) -Name "XboxRepairDialog.xaml parses cleanly"
+$expectedXboxNames = @("LstXboxComponents", "PnlRepairProgress", "DownloadRepairIcon", "XboxRecheckIcon", "XboxCloseIcon", "TxtDownloadRunRepair", "TxtOpenXboxApp", "TxtXboxRecheck", "TxtXboxClose")
+$missingXboxNames = @($expectedXboxNames | Where-Object { $null -eq $xboxDlg.FindName($_) })
+Assert-True -Condition ($missingXboxNames.Count -eq 0) -Name "XboxRepairDialog.xaml parses with all icon controls" -Details ($missingXboxNames -join ", ")
 $xboxDlg.Close()
 
 # 5. Core Unit Tests

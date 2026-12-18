@@ -39,6 +39,8 @@ function Close-TargetProcess {
     $proc = Get-Process -Id $TargetPid -ErrorAction SilentlyContinue
     if (-not $proc) { return $true }
 
+    # A graceful close is best-effort. Even if querying the window or waiting
+    # for it fails, always continue to the administrator-authorized force close.
     try {
         if ($proc.MainWindowHandle -ne [IntPtr]::Zero) {
             [void]$proc.CloseMainWindow()
@@ -46,6 +48,11 @@ function Close-TargetProcess {
                 return $true
             }
         }
+    } catch {
+        # Some protected or rapidly exiting processes reject window access.
+    }
+
+    try {
         Stop-Process -Id $TargetPid -Force -ErrorAction Stop
         return $true
     } catch {
@@ -74,13 +81,20 @@ function Restart-AsAdministrator {
         elevated instance was started (caller should then close the current window),
         or $false when the user declined UAC or the launch failed.
     #>
-    param([string]$ScriptPath)
+    param(
+        [string]$ScriptPath,
+        [int[]]$TargetPids = @()
+    )
 
     if (-not $ScriptPath -or -not (Test-Path -LiteralPath $ScriptPath)) { return $false }
     try {
         $psExe = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
         if (-not (Test-Path -LiteralPath $psExe)) { $psExe = "powershell.exe" }
         $argList = "-Sta -NoProfile -ExecutionPolicy Bypass -File `"$ScriptPath`""
+        $validPids = @($TargetPids | Where-Object { [int]$_ -gt 0 } | Select-Object -Unique)
+        if ($validPids.Count -gt 0) {
+            $argList += " -CloseProcessIds " + ($validPids -join ",")
+        }
         Start-Process -FilePath $psExe -ArgumentList $argList -Verb RunAs -WorkingDirectory (Split-Path -Parent $ScriptPath) -ErrorAction Stop
         return $true
     } catch {

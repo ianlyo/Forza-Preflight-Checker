@@ -1,6 +1,6 @@
 # Forza Pre-Launch & Xbox Environment Checker
 
-English | [Traditional Chinese Documentation](README_zh-TW.md)
+English | [Traditional Chinese](README_zh-TW.md)
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(64--bit)-0078D6?logo=windows&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white)
@@ -29,7 +29,7 @@ This tool performs only legitimate local pre-flight and read-only compatibility 
      - Inspects 5 Windows services: `GamingServices`, `GamingServicesNet`, `XblAuthManager`, `XblGameSave`, and `XboxNetApiSvc` (properly distinguishing healthy demand-start `Manual`/`Stopped` services from `Disabled` or missing services).
      - Inspects 5 Appx packages: `Microsoft.GamingServices`, `Microsoft.XboxIdentityProvider`, and `Microsoft.Xbox.TCUI` (essential), plus `Microsoft.GamingApp` and `Microsoft.XboxGamingOverlay` (optional).
      - Integrates Microsoft's official **Gaming Services Repair Tool (`https://aka.ms/GamingRepairTool`)** and support guide (`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`).
-     - Skippable via **Skip** in the main window, **Skip Check** in the repair dialog, or `-SkipXboxCheck` on the command line (Stages 1–4 anti-cheat checks always remain active).
+     - Skippable via the **Skip** option in the main window or `-SkipXboxCheck` on the command line (Stages 1–4 anti-cheat checks always remain active).
 2. **Modern Dark-Mode UI & Responsive UX**:
    - **Non-Blocking Async Scanning & Live 5-Stage Stepper**: Runs scans on a background Runspace with a live 5-stage progress card strip and slim progress bar so the window stays responsive.
    - **Color-Coded Severity Badges & Category Filter Pills**: Visual status pills (`Critical`, `Blocked`, `Warning`) and instant filter tabs (**All**, **Blocking**, **Xbox**).
@@ -113,7 +113,42 @@ Launch.bat
 
 ---
 
-## 7. Project Structure
+## 7. Screenshots
+
+The following screenshots show the main user flows. Expand a section to view its screenshot.
+
+<details>
+<summary>Scanning in progress</summary>
+
+![Five-stage environment scan in progress](docs/screenshots/01-scan-in-progress.png)
+
+</details>
+
+<details>
+<summary>All checks passed</summary>
+
+![Clean pre-launch environment result](docs/screenshots/02-clean-result.png)
+
+</details>
+
+<details>
+<summary>Blocking risk detected</summary>
+
+![Blocking risk detected in a running process](docs/screenshots/03-blocking-risk.png)
+
+</details>
+
+<details>
+<summary>Xbox diagnostics</summary>
+
+![Xbox and Gaming Services diagnostics](docs/screenshots/04-xbox-diagnostics.png)
+
+</details>
+
+
+---
+
+## 8. Project Structure
 
 ```text
 Forza-Preflight-Checker/
@@ -123,6 +158,8 @@ Forza-Preflight-Checker/
 ├── Launch.bat                          # Double-click Windows Batch launcher (pure ASCII, CRLF)
 ├── README.md                           # English documentation (this file)
 ├── README_zh-TW.md                     # Traditional Chinese documentation
+├── docs/
+│   └── screenshots/                     # UI screenshots used in the README
 ├── .gitattributes                      # Enforces CRLF line endings for .ps1/.xaml/.bat
 ├── .gitignore                          # Excludes Logs/*.log, user-settings.json, temp files
 ├── src/
@@ -152,7 +189,7 @@ Forza-Preflight-Checker/
 
 ---
 
-## 8. PowerShell Execution Policy & Self-Tests
+## 9. PowerShell Execution Policy & Self-Tests
 
 Windows default PowerShell execution policies often block running `.ps1` scripts directly. `Launch.bat` invokes PowerShell for a single session using:
 ```bat
@@ -169,7 +206,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 1. **A kernel driver (`dbk64`, `cedriver`) still appears after closing the app?**
    - Kernel drivers cannot be unloaded by closing user-mode apps. Save your work and perform a full Windows **Restart**.
@@ -182,7 +219,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 10. Error Handling & Logs
+## 11. Error Handling & Logs
 
 - **Exit Codes**:
   - `0`: Environment checks passed (or game launched after user confirmation).
@@ -195,7 +232,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 11. Safety
+## 12. Safety
 
 - **No Forced Elevation & No Unattended Launch**: Never requests administrator privileges on startup and never launches the game, terminates processes, or downloads Microsoft's repair tool without explicit **OK** confirmation.
 - **Authenticode Signature Verification**: Verifies via `Get-AuthenticodeSignature` that `GamingRepairTool.exe` has a `Valid` Microsoft signature before execution; deletes the temporary file and aborts otherwise.
@@ -203,6 +240,8 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 
 ---
 
-## 12. License
+## 13. License
 
-The software license for this project is pending confirmation by the project owner and will be specified here once finalized.
+The original source code in this project is licensed under the [MIT License](LICENSE). Third-party assets remain under their respective licenses.
+
+The Xbox brand icon in the UI is adapted from [Font Awesome Free Brands](https://fontawesome.com/icons/xbox), whose SVG icons are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribution and modification details are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The Xbox name and logo are Microsoft's trademarks; this project is unofficial and is not affiliated with or endorsed by Microsoft. The project and icon licenses do not grant rights to Microsoft's trademarks; confirm Microsoft's current brand guidelines and required permissions before redistributing the logo.

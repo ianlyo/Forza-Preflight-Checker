@@ -37,10 +37,13 @@ function Start-PreflightGui {
     )
 
     $xboxBanner       = $window.FindName("XboxBanner")
+
     $xboxDot          = $window.FindName("XboxDot")
     $txtXboxStatus    = $window.FindName("TxtXboxStatus")
     $chkSkipXbox      = $window.FindName("ChkSkipXbox")
     $btnXboxRepair    = $window.FindName("BtnXboxRepair")
+
+    $txtXboxRepairButton  = $window.FindName("TxtXboxRepairButton")
 
     $lblPlatform      = $window.FindName("LblPlatform")
     $cmbPlatform      = $window.FindName("CmbPlatform")
@@ -70,7 +73,11 @@ function Start-PreflightGui {
     $btnCloseSelected = $window.FindName("BtnCloseSelected")
     $btnCloseAll      = $window.FindName("BtnCloseAll")
     $btnRescan        = $window.FindName("BtnRescan")
+    $txtRescan        = $window.FindName("TxtRescan")
     $btnLaunch        = $window.FindName("BtnLaunch")
+    $txtLaunch        = $window.FindName("TxtLaunch")
+    $mainRescanIcon   = $window.FindName("MainRescanIcon")
+    $mainLaunchIcon   = $window.FindName("MainLaunchIcon")
 
     Register-ListViewColumnAutoStretch -ListView $lstIssues -StretchColumnIndex 3 -MinWidth 240
 
@@ -97,7 +104,9 @@ function Start-PreflightGui {
     $btnOpenLogs.Content       = Get-Text -Key "Header.OpenLogs"
     $btnOpenLogs.ToolTip       = Get-Text -Key "Header.OpenLogsTip"
     $chkSkipXbox.Content       = Get-Text -Key "Xbox.SkipCheck"
-    $btnXboxRepair.Content     = Get-Text -Key "Xbox.RepairBtn"
+    $txtXboxRepairButton.Text  = Get-Text -Key "Xbox.RepairBtn"
+
+
     $lblPlatform.Text          = Get-Text -Key "Platform.Label"
     $btnBrowseCustom.Content   = Get-Text -Key "Platform.Browse"
     $txtScanningTitle.Text     = Get-Text -Key "Overlay.ScanningTitle"
@@ -105,8 +114,10 @@ function Start-PreflightGui {
     $txtHint.Text              = Get-Text -Key "Hint.Default"
     $btnCloseSelected.Content  = Get-Text -Key "Action.CloseSelectedDefault"
     $btnCloseAll.Content       = Get-Text -Key "Action.CloseAll"
-    $btnRescan.Content         = Get-Text -Key "Action.Rescan"
-    $btnLaunch.Content         = Get-Text -Key "Action.LaunchGame"
+    $txtRescan.Text            = Get-Text -Key "Action.Rescan"
+    $txtLaunch.Text            = Get-Text -Key "Action.LaunchGame"
+    Set-IconGeometry -PathElement $mainRescanIcon -IconKey "Refresh"
+    Set-IconGeometry -PathElement $mainLaunchIcon -IconKey "Play"
     $mnuPrimaryAction.Header   = Get-Text -Key "Action.CloseSelectedDefault"
     $mnuOpenLocation.Header    = Get-Text -Key "Menu.OpenLocation"
     $mnuCopyDetail.Header      = Get-Text -Key "Menu.CopyDetail"
@@ -130,7 +141,7 @@ function Start-PreflightGui {
     $tabFilterAll.Content   = Get-Text -Key "Filter.All" -FormatArgs @(0)
     $tabFilterBlock.Content = Get-Text -Key "Filter.Blocking" -FormatArgs @(0)
     $tabFilterXbox.Content  = Get-Text -Key "Filter.Xbox" -FormatArgs @(0)
-    Set-PathGeometry -PathElement $statusIconPath -IconKey "Scanning"
+    Set-IconGeometry -PathElement $statusIconPath -IconKey "Scanning"
 
     # Platform choices dropdown
     $platformChoices = @(
@@ -313,15 +324,15 @@ function Start-PreflightGui {
             if ($allItems.Count -eq 0) {
                 $emptyIconBadge.Background  = Get-Brush "#082F1A"
                 $emptyIconBadge.BorderBrush = Get-Brush "#15803D"
-                $emptyIconPath.Fill         = Get-Brush "#4ADE80"
-                Set-PathGeometry -PathElement $emptyIconPath -IconKey "ShieldCheck"
+                $emptyIconPath.Stroke       = Get-Brush "#4ADE80"
+                Set-IconGeometry -PathElement $emptyIconPath -IconKey "ShieldCheck"
                 $txtEmptyState.Text = Get-Text -Key "Overlay.EmptyCleanTitle"
                 $txtEmptySub.Text   = Get-Text -Key "Overlay.EmptyCleanSub"
             } else {
                 $emptyIconBadge.Background  = Get-Brush "#1E222E"
                 $emptyIconBadge.BorderBrush = Get-Brush "#383C4D"
-                $emptyIconPath.Fill         = Get-Brush "#94A3B8"
-                Set-PathGeometry -PathElement $emptyIconPath -IconKey "Info"
+                $emptyIconPath.Stroke       = Get-Brush "#94A3B8"
+                Set-IconGeometry -PathElement $emptyIconPath -IconKey "Info"
                 $txtEmptyState.Text = Get-Text -Key "Overlay.EmptyFilterTitle"
                 $txtEmptySub.Text   = Get-Text -Key "Overlay.EmptyFilterSub"
             }
@@ -446,7 +457,7 @@ function Start-PreflightGui {
             $statusBanner.Background    = Get-Brush "#3B0764"
             $statusBanner.BorderBrush   = Get-Brush "#9333EA"
             $statusIconBadge.Background = Get-Brush "#581C87"
-            Set-PathGeometry -PathElement $statusIconPath -IconKey "Lock"
+            Set-IconGeometry -PathElement $statusIconPath -IconKey "Lock"
             & $setResultTitle "Critical"
             $txtStatusTitle.Text = Get-Text -Key "Status.CriticalTitle"
             $txtStatusSub.Text   = Get-Text -Key "Status.CriticalSub"
@@ -454,7 +465,7 @@ function Start-PreflightGui {
             $statusBanner.Background    = Get-Brush "#450A0A"
             $statusBanner.BorderBrush   = Get-Brush "#DC2626"
             $statusIconBadge.Background = Get-Brush "#7F1D1D"
-            Set-PathGeometry -PathElement $statusIconPath -IconKey "Lock"
+            Set-IconGeometry -PathElement $statusIconPath -IconKey "Lock"
             & $setResultTitle "Blocked" @($scan.BlockCount)
             $txtStatusTitle.Text = Get-Text -Key "Status.BlockedTitle" -FormatArgs @($scan.BlockCount)
             $txtStatusSub.Text   = Get-Text -Key "Status.BlockedSub"
@@ -462,7 +473,7 @@ function Start-PreflightGui {
             $statusBanner.Background    = Get-Brush "#422006"
             $statusBanner.BorderBrush   = Get-Brush "#D97706"
             $statusIconBadge.Background = Get-Brush "#78350F"
-            Set-PathGeometry -PathElement $statusIconPath -IconKey "Alert"
+            Set-IconGeometry -PathElement $statusIconPath -IconKey "Alert"
             & $setResultTitle "XboxWarn"
             $txtStatusTitle.Text = Get-Text -Key "Status.XboxWarnTitle"
             $txtStatusSub.Text   = Get-Text -Key "Status.XboxWarnSub"
@@ -470,7 +481,7 @@ function Start-PreflightGui {
             $statusBanner.Background    = Get-Brush "#082F1A"
             $statusBanner.BorderBrush   = Get-Brush "#15803D"
             $statusIconBadge.Background = Get-Brush "#14532D"
-            Set-PathGeometry -PathElement $statusIconPath -IconKey "ShieldCheck"
+            Set-IconGeometry -PathElement $statusIconPath -IconKey "ShieldCheck"
             & $setResultTitle "Clean"
             $txtStatusTitle.Text = if ($scan.XboxSkipped) { Get-Text -Key "Status.CleanAntiCheatTitle" } else { Get-Text -Key "Status.CleanAllTitle" }
             $txtStatusSub.Text   = Get-Text -Key "Status.CleanSub"
@@ -531,7 +542,7 @@ function Start-PreflightGui {
         $statusBanner.Background    = Get-Brush "#1B2230"
         $statusBanner.BorderBrush   = Get-Brush "#334155"
         $statusIconBadge.Background = Get-Brush "#1E3A5F"
-        Set-PathGeometry -PathElement $statusIconPath -IconKey "Scanning"
+        Set-IconGeometry -PathElement $statusIconPath -IconKey "Scanning"
         $txtStatusTitle.Text = Get-Text -Key "Status.ScanningTitle"
         $txtStatusSub.Text   = Get-Text -Key "Status.ScanningSub" -FormatArgs @(1, (Get-Text -Key "Stage.1.Title"))
         $txtScanMeta.Text    = Get-Text -Key "Status.MetaScanning"
@@ -671,7 +682,10 @@ function Start-PreflightGui {
     # When a close attempt fails and we are not elevated, offer to relaunch as administrator.
     # Single combined dialog: lists failed items and offers elevation (or plain info if already admin).
     $offerElevation = {
-        param([string[]]$FailedNames)
+        param(
+            [string[]]$FailedNames,
+            [int[]]$FailedPids = @()
+        )
         $failText = ($FailedNames | ForEach-Object { "- $_" }) -join "`n"
         if (Test-IsAdministrator) {
             [void](Show-AppDialog `
@@ -683,11 +697,11 @@ function Start-PreflightGui {
         $wantElevate = Show-AppDialog `
             -Title (Select-Text -Zh "需要系統管理員權限" -En "Administrator Rights Required") `
             -Message (Select-Text `
-                -Zh "以下項目因權限不足無法關閉：`n`n$failText`n`n是否以系統管理員身分重新啟動本工具？（將顯示 UAC 確認視窗，重新啟動後請再按一次關閉）" `
-                -En "These items could not be closed (insufficient permissions):`n`n$failText`n`nRestart as administrator? (A UAC prompt will appear; click Close again after restart.)") `
+                -Zh "以下項目因權限不足無法關閉：`n`n$failText`n`n是否以系統管理員身分重新啟動本工具？（將顯示 UAC 確認視窗，授權後會自動繼續關閉）" `
+                -En "These items could not be closed (insufficient permissions):`n`n$failText`n`nRestart as administrator? (A UAC prompt will appear; after approval, closing will continue automatically.)") `
             -Buttons "OKCancel" -Tone "Warn" -OwnerWindow $window
         if ($wantElevate) {
-            if (Restart-AsAdministrator -ScriptPath (Join-Path $script:RootPath "Check-Before-Forza.ps1")) {
+            if (Restart-AsAdministrator -ScriptPath (Join-Path $script:RootPath "Check-Before-Forza.ps1") -TargetPids $FailedPids) {
                 $window.Close()
                 return $true
             } else {
@@ -737,7 +751,7 @@ function Start-PreflightGui {
         if ($confirmed) {
             $ok = Close-TargetProcess -TargetPid $selected.ProcessId
             if (-not $ok) {
-                if (& $offerElevation @($selected.TargetName)) { return }
+                if (& $offerElevation @($selected.TargetName) @([int]$selected.ProcessId)) { return }
             }
             Start-Sleep -Milliseconds 350
             & $startAsyncScan
@@ -899,13 +913,15 @@ function Start-PreflightGui {
             -Buttons "OKCancel" -Tone "Warn" -OwnerWindow $window
         if ($confirmed) {
             $failed = @()
+            $failedPids = @()
             foreach ($t in $targets) {
                 if (-not (Close-TargetProcess -TargetPid $t.ProcessId)) {
                     $failed += $t.TargetName
+                    $failedPids += [int]$t.ProcessId
                 }
             }
             if ($failed.Count -gt 0) {
-                if (& $offerElevation $failed) { return }
+                if (& $offerElevation $failed $failedPids) { return }
             }
             Start-Sleep -Milliseconds 400
             & $startAsyncScan

@@ -22,13 +22,9 @@
         <Border x:Name="XboxDlgBanner" Grid.Row="0" Background="#1F2937" BorderBrush="#374151" BorderThickness="1" CornerRadius="8" Padding="14,11">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Border x:Name="XboxDlgIconBadge" Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="#273244" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <Path x:Name="XboxDlgIconPath" Width="18" Height="18" Stretch="Uniform" Fill="#F9FAFB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <TextBlock x:Name="TxtXboxDlgTitle" Text="" FontSize="15" FontWeight="Bold" Foreground="#F9FAFB"/>
                     <TextBlock x:Name="TxtXboxDlgSub" Text="" FontSize="12" Foreground="#D1D5DB" Margin="0,3,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
@@ -100,10 +96,27 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <Button x:Name="BtnDownloadRunRepair" Grid.Column="0" Background="#0E7490" BorderBrush="#06B6D4" Margin="0,0,8,0"/>
-            <Button x:Name="BtnOpenXboxApp" Grid.Column="1" Margin="0,0,8,0"/>
-            <Button x:Name="BtnXboxRecheck" Grid.Column="3" Margin="0,0,8,0"/>
-            <Button x:Name="BtnXboxClose" Grid.Column="4" Background="#363948" BorderBrush="#4C5165"/>
+            <Button x:Name="BtnDownloadRunRepair" Grid.Column="0" Background="#0E7490" BorderBrush="#06B6D4" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal">
+                    <Path x:Name="DownloadRepairIcon" Width="14" Height="14" Stretch="Uniform" Stroke="#F4F4F5" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtDownloadRunRepair" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BtnOpenXboxApp" Grid.Column="1" Margin="0,0,8,0">
+                <TextBlock x:Name="TxtOpenXboxApp" VerticalAlignment="Center"/>
+            </Button>
+            <Button x:Name="BtnXboxRecheck" Grid.Column="3" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal">
+                    <Path x:Name="XboxRecheckIcon" Width="14" Height="14" Stretch="Uniform" Stroke="#F4F4F5" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtXboxRecheck" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Button x:Name="BtnXboxClose" Grid.Column="4" Background="#363948" BorderBrush="#4C5165">
+                <StackPanel Orientation="Horizontal">
+                    <Path x:Name="XboxCloseIcon" Width="13" Height="13" Stretch="Uniform" Stroke="#F4F4F5" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="TxtXboxClose" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
         </Grid>
     </Grid>
 </Window>

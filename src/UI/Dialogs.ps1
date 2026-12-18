@@ -44,7 +44,7 @@ function Show-AppDialog {
             $toneBar.Background       = Get-Brush "#082F1A"
             $toneBar.BorderBrush      = Get-Brush "#15803D"
             $toneIconBadge.Background = Get-Brush "#14532D"
-            Set-PathGeometry -PathElement $toneIconPath -IconKey "ShieldCheck"
+            Set-IconGeometry -PathElement $toneIconPath -IconKey "ShieldCheck"
             $btnOk.Background         = Get-Brush "#15803D"
             $btnOk.BorderBrush        = Get-Brush "#22C55E"
         }
@@ -52,7 +52,7 @@ function Show-AppDialog {
             $toneBar.Background       = Get-Brush "#422006"
             $toneBar.BorderBrush      = Get-Brush "#D97706"
             $toneIconBadge.Background = Get-Brush "#78350F"
-            Set-PathGeometry -PathElement $toneIconPath -IconKey "Alert"
+            Set-IconGeometry -PathElement $toneIconPath -IconKey "Alert"
             $btnOk.Background         = Get-Brush "#B45309"
             $btnOk.BorderBrush        = Get-Brush "#F59E0B"
         }
@@ -60,7 +60,7 @@ function Show-AppDialog {
             $toneBar.Background       = Get-Brush "#450A0A"
             $toneBar.BorderBrush      = Get-Brush "#DC2626"
             $toneIconBadge.Background = Get-Brush "#7F1D1D"
-            Set-PathGeometry -PathElement $toneIconPath -IconKey "Lock"
+            Set-IconGeometry -PathElement $toneIconPath -IconKey "Lock"
             $btnOk.Background         = Get-Brush "#991B1B"
             $btnOk.BorderBrush        = Get-Brush "#EF4444"
         }
@@ -68,7 +68,7 @@ function Show-AppDialog {
             $toneBar.Background       = Get-Brush "#1B2230"
             $toneBar.BorderBrush      = Get-Brush "#334155"
             $toneIconBadge.Background = Get-Brush "#1E3A5F"
-            Set-PathGeometry -PathElement $toneIconPath -IconKey "Info"
+            Set-IconGeometry -PathElement $toneIconPath -IconKey "Info"
             $btnOk.Background         = Get-Brush "#0E7490"
             $btnOk.BorderBrush        = Get-Brush "#06B6D4"
         }
@@ -134,8 +134,6 @@ function Show-XboxRepairDialog {
     Enable-DarkTitleBar -WpfWindow $dlg
 
     $xboxDlgBanner        = $dlg.FindName("XboxDlgBanner")
-    $xboxDlgIconBadge     = $dlg.FindName("XboxDlgIconBadge")
-    $xboxDlgIconPath      = $dlg.FindName("XboxDlgIconPath")
     $txtXboxDlgTitle      = $dlg.FindName("TxtXboxDlgTitle")
     $txtXboxDlgSub        = $dlg.FindName("TxtXboxDlgSub")
     $lstXboxComponents    = $dlg.FindName("LstXboxComponents")
@@ -144,9 +142,16 @@ function Show-XboxRepairDialog {
     $txtRepairProgress    = $dlg.FindName("TxtRepairProgress")
     $txtXboxRepairNote    = $dlg.FindName("TxtXboxRepairNote")
     $btnDownloadRunRepair = $dlg.FindName("BtnDownloadRunRepair")
+    $downloadRepairIcon   = $dlg.FindName("DownloadRepairIcon")
+    $txtDownloadRunRepair = $dlg.FindName("TxtDownloadRunRepair")
     $btnOpenXboxApp       = $dlg.FindName("BtnOpenXboxApp")
+    $txtOpenXboxApp       = $dlg.FindName("TxtOpenXboxApp")
     $btnXboxRecheck       = $dlg.FindName("BtnXboxRecheck")
+    $xboxRecheckIcon      = $dlg.FindName("XboxRecheckIcon")
+    $txtXboxRecheck       = $dlg.FindName("TxtXboxRecheck")
     $btnXboxClose         = $dlg.FindName("BtnXboxClose")
+    $xboxCloseIcon        = $dlg.FindName("XboxCloseIcon")
+    $txtXboxClose         = $dlg.FindName("TxtXboxClose")
 
     Register-ListViewColumnAutoStretch -ListView $lstXboxComponents -StretchColumnIndex 3 -MinWidth 220
 
@@ -158,10 +163,14 @@ function Show-XboxRepairDialog {
     $cols[3].Header               = Get-Text -Key "XboxDlg.ColDetail"
     $mnuXboxCopy.Header           = Get-Text -Key "Menu.CopyDetail"
     $txtXboxRepairNote.Text       = Get-Text -Key "XboxDlg.Note"
-    $btnDownloadRunRepair.Content = Get-Text -Key "XboxDlg.BtnDownloadRun"
-    $btnOpenXboxApp.Content       = Get-Text -Key "XboxDlg.BtnOpenXboxApp"
-    $btnXboxRecheck.Content       = Get-Text -Key "XboxDlg.BtnRecheck"
-    $btnXboxClose.Content         = Get-Text -Key "Common.Close"
+    $txtDownloadRunRepair.Text = Get-Text -Key "XboxDlg.BtnDownloadRun"
+    $txtOpenXboxApp.Text       = Get-Text -Key "XboxDlg.BtnOpenXboxApp"
+    $txtXboxRecheck.Text       = Get-Text -Key "XboxDlg.BtnRecheck"
+    $txtXboxClose.Text         = Get-Text -Key "Common.Close"
+
+    Set-IconGeometry -PathElement $downloadRepairIcon -IconKey "Download"
+    Set-IconGeometry -PathElement $xboxRecheckIcon -IconKey "Refresh"
+    Set-IconGeometry -PathElement $xboxCloseIcon -IconKey "Close"
 
     $bindXboxReport = {
         param($report)
@@ -170,22 +179,16 @@ function Show-XboxRepairDialog {
         if ($report.IsSkipped) {
             $xboxDlgBanner.Background    = Get-Brush "#18181B"
             $xboxDlgBanner.BorderBrush   = Get-Brush "#52525B"
-            $xboxDlgIconBadge.Background = Get-Brush "#27272A"
-            Set-PathGeometry -PathElement $xboxDlgIconPath -IconKey "Info"
             $txtXboxDlgTitle.Text = Get-Text -Key "XboxDlg.BannerSkippedTitle"
             $txtXboxDlgSub.Text   = Get-Text -Key "XboxDlg.BannerSkippedSub"
         } elseif ($report.IsHealthy) {
             $xboxDlgBanner.Background    = Get-Brush "#082F1A"
             $xboxDlgBanner.BorderBrush   = Get-Brush "#15803D"
-            $xboxDlgIconBadge.Background = Get-Brush "#14532D"
-            Set-PathGeometry -PathElement $xboxDlgIconPath -IconKey "ShieldCheck"
             $txtXboxDlgTitle.Text = Get-Text -Key "XboxDlg.BannerHealthyTitle"
             $txtXboxDlgSub.Text   = Get-Text -Key "XboxDlg.BannerHealthySub"
         } else {
             $xboxDlgBanner.Background    = Get-Brush "#422006"
             $xboxDlgBanner.BorderBrush   = Get-Brush "#D97706"
-            $xboxDlgIconBadge.Background = Get-Brush "#78350F"
-            Set-PathGeometry -PathElement $xboxDlgIconPath -IconKey "Alert"
             $txtXboxDlgTitle.Text = Get-Text -Key "XboxDlg.BannerWarnTitle" -FormatArgs @($report.WarningCount)
             $txtXboxDlgSub.Text   = Get-Text -Key "XboxDlg.BannerWarnSub"
         }
