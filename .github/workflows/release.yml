@@ -11,9 +11,6 @@ jobs:
     name: Publish release
     runs-on: ubuntu-latest
     steps:
-      - name: Check out selected commit
-        uses: actions/checkout@v4
-
       - name: Require main branch
         run: |
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
@@ -28,21 +25,30 @@ jobs:
           utc8_time=$(TZ=Asia/Taipei date +'%H%M%S')
           echo "tag=v${utc_date}-${utc8_time}+0800" >> "$GITHUB_OUTPUT"
 
-      - name: Prevent duplicate release tag
+      - name: Prevent duplicate release
         env:
+          GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $TAG already exists. Wait a few seconds and run the workflow again." >&2
             exit 1
           fi
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: ${{ steps.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
-          draft: false
-          prerelease: false
+        id: create_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          release_url=$(gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes)
+          echo "release_url=$release_url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Release published"
+            echo
+            echo "[$TAG]($release_url)"
+          } >> "$GITHUB_STEP_SUMMARY"
