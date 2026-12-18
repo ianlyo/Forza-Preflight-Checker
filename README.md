@@ -28,7 +28,11 @@ Maintainers: open **Actions → Create date-based release → Run workflow** on 
 
 A five-stage scan of running drivers, processes, loaded modules, background services, and Xbox / Gaming Services. The checker also supports Steam, Xbox / Microsoft Store, and custom `.exe`, `.lnk`, or `.url` launch targets.
 
-The scan uses heuristic matching and may flag legitimate software. Review results before taking action.
+The scan uses heuristic matching and may flag legitimate software. It checks selected live system activity; it does **not** verify Forza game-file integrity or replace Forza's official anti-cheat. A clean result only means no configured indicators were found—it cannot guarantee that every mod or prohibited tool is absent. Review results before taking action.
+
+**Player-reported example (not official confirmation):** A player reported receiving an FH6 enforcement warning after forgetting to close `FateInjector.exe`, which they had used with another single-player game. The screenshot confirms a Forza warning dated 2026-12-04, but does not state its cause; it cannot prove that this process triggered it. This checker includes `injector` as a process keyword and will typically flag a running process named `FateInjector.exe`. Before launching FH6, fully exit modding or injection tools used for other games, including background or system-tray processes.
+
+![Forza enforcement warning dated 2026-12-04; the notice does not specify a cause](docs/screenshots/forza-warning-id-mosaic.png)
 
 ## Screenshots
 

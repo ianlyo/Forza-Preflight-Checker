@@ -6,7 +6,7 @@ English | [Traditional Chinese](README_zh-TW.md) | [Project home](../../README.m
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF%20Dark%20Mode-18181B)
 
-A standalone Windows pre-launch utility designed to run local anti-cheat cleanliness checks and **Xbox / Gaming Services environment diagnostics** before playing **Forza Horizon 6** across multiple platforms (**Steam**, **Xbox / Microsoft Store**, or **any other launcher / custom executable / shortcut**), with integrated support for Microsoft's official repair tool (`https://aka.ms/GamingRepairTool`).
+A standalone Windows pre-launch utility that performs heuristic checks of selected live system activity and **Xbox / Gaming Services environment diagnostics** before playing **Forza Horizon 6** across multiple platforms (**Steam**, **Xbox / Microsoft Store**, or **any other launcher / custom executable / shortcut**), with integrated support for Microsoft's official repair tool (`https://aka.ms/GamingRepairTool`).
 
 ---
 
@@ -14,7 +14,13 @@ A standalone Windows pre-launch utility designed to run local anti-cheat cleanli
 
 `Forza-Preflight-Checker` packages local pre-flight checks into a modular, portable Windows tool featuring a double-clickable Batch launcher (`Launch.bat`), a modern dark-mode WPF GUI with non-blocking async scanning, a headless CLI check mode (`-CheckOnly`), daily execution and error logs (`Logs/`), multi-platform launch support, and Xbox Live / Gaming Services health diagnostics.
 
-This tool performs only legitimate local pre-flight and read-only compatibility checks to help players prevent launch failures, sign-in errors, or accidental online risks caused by leftover tools, kernel drivers, injected modules, or broken Xbox services.
+This tool provides local pre-flight checks to help identify known indicators of leftover tools, running drivers, loaded modules, or Xbox service issues that may affect launching or online play.
+
+**Scope and limitations:** The scan uses a configured set of heuristic indicators. It does not verify Forza game-file integrity and is not Forza's official anti-cheat. A clean result means only that this scan found no configured indicators; it cannot guarantee that all mods or prohibited tools are absent. Legitimate software may also be flagged.
+
+**Player-reported example (not official confirmation):** A player reported receiving an FH6 enforcement warning after forgetting to close `FateInjector.exe`, which they had used with another single-player game. The screenshot confirms a Forza warning dated 2026-12-04, but does not state its cause; it cannot prove that this process triggered it. This checker includes `injector` as a process keyword and will typically flag a running process named `FateInjector.exe`. Before launching FH6, fully exit modding or injection tools used for other games, including background or system-tray processes.
+
+![Forza enforcement warning dated 2026-12-04; the notice does not specify a cause](../screenshots/forza-warning-id-mosaic.png)
 
 ---
 
@@ -29,7 +35,7 @@ This tool performs only legitimate local pre-flight and read-only compatibility 
      - Inspects 5 Windows services: `GamingServices`, `GamingServicesNet`, `XblAuthManager`, `XblGameSave`, and `XboxNetApiSvc` (properly distinguishing healthy demand-start `Manual`/`Stopped` services from `Disabled` or missing services).
      - Inspects 5 Appx packages: `Microsoft.GamingServices`, `Microsoft.XboxIdentityProvider`, and `Microsoft.Xbox.TCUI` (essential), plus `Microsoft.GamingApp` and `Microsoft.XboxGamingOverlay` (optional).
      - Integrates Microsoft's official **Gaming Services Repair Tool (`https://aka.ms/GamingRepairTool`)** and support guide (`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`).
-     - Skippable via the **Skip** option in the main window or `-SkipXboxCheck` on the command line (Stages 1–4 anti-cheat checks always remain active).
+     - Skippable via the **Skip** option in the main window or `-SkipXboxCheck` on the command line (Stages 1–4 local risk checks still run).
 2. **Modern Dark-Mode UI & Responsive UX**:
    - **Non-Blocking Async Scanning & Live 5-Stage Stepper**: Runs scans on a background Runspace with a live 5-stage progress card strip and slim progress bar so the window stays responsive.
    - **Color-Coded Severity Badges & Category Filter Pills**: Visual status pills (`Critical`, `Blocked`, `Warning`) and instant filter tabs (**All**, **Blocking**, **Xbox**).
@@ -86,7 +92,7 @@ The bootstrapper preserves `Logs/` and `user-settings.json`, and removes obsolet
 
 1. Double-click **`Launch.bat`**.
 2. The dark-mode window opens immediately and runs all 5 scan stages asynchronously:
-   - **All Checks Passed**: Displays a green status banner without auto-launching the game. Verify your **Platform**, click **Launch Game**, and press **OK** to confirm — or click **Close** to launch the game yourself.
+   - **No Blocking Indicators Detected**: Displays a green status banner when the scan finds no configured blocking indicators; this is not a guarantee that all mods or prohibited tools are absent. The game does not auto-launch. Verify your **Platform**, click **Launch Game**, and press **OK** to confirm — or click **Close** to launch the game yourself.
    - **Blocking Risks Found**: Disables the launch button until flagged processes/services are closed (or Windows is rebooted for kernel drivers) and you click **Rescan** (or press `F5`).
    - **Xbox Environment Warnings**: Displays an amber warning banner; click **Xbox Repair** to troubleshoot, check **Skip** to bypass Stage 5, or click **Launch Game** and confirm manually.
 
@@ -109,8 +115,8 @@ Launch.bat
 `Launch.bat` forwards all arguments to `Check-Before-Forza.ps1`:
 - `Launch.bat -Platform Auto|Steam|Xbox|Custom`: Overrides the selected launch platform mode.
 - `Launch.bat -CustomLaunchPath "C:\Games\ForzaHorizon6.exe"`: Specifies a custom executable or shortcut path.
-- `Launch.bat -SkipXboxCheck`: Skips Stage 5 Xbox / Gaming Services detection (Stages 1–4 anti-cheat checks still run).
-- `Launch.bat -CheckOnly`: Runs a headless CLI scan and writes single-language output and logs without opening the GUI or launching the game (Exit codes: `0` clean, `2` blocking items found, `1` error).
+- `Launch.bat -SkipXboxCheck`: Skips Stage 5 Xbox / Gaming Services detection (Stages 1–4 local risk checks still run).
+- `Launch.bat -CheckOnly`: Runs a headless CLI scan and writes single-language output and logs without opening the GUI or launching the game (Exit codes: `0` no blocking indicators detected, `2` blocking items detected, `1` error). A `0` result is not a guarantee that the system is free of mods or prohibited tools.
 - `Launch.bat -NoPause`: Skips the final `Press any key...` pause in `Launch.bat` (useful for scripts and CI checks).
 - `Launch.bat -Lang Auto|zh-TW|en`: Defaults to `Auto` (follows Windows system display language); can be overridden explicitly via CLI.
 - `Launch.bat -KeepConsole`: Keeps the backing console window visible while the GUI is open.
@@ -129,9 +135,9 @@ The following screenshots show the main user flows. Expand a section to view its
 </details>
 
 <details>
-<summary>All checks passed</summary>
+<summary>No blocking indicators detected</summary>
 
-![Clean pre-launch environment result](../screenshots/02-clean-result.png)
+![Pre-launch result with no blocking indicators detected](../screenshots/02-clean-result.png)
 
 </details>
 
@@ -229,7 +235,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 ## 11. Error Handling & Logs
 
 - **Exit Codes**:
-  - `0`: Environment checks passed (or game launched after user confirmation).
+  - `0`: No blocking indicators detected (or game launched after user confirmation); this does not guarantee that all mods or prohibited tools are absent.
   - `1`: Runtime error, invalid CLI argument, or missing module / `Check-Before-Forza.ps1`.
   - `2`: Unresolved blocking risk item(s) or kernel driver(s) detected (launch blocked).
 - **Log Files** (stored in `Logs/` and excluded from Git):

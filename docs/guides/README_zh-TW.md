@@ -6,7 +6,7 @@
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF%20Dark%20Mode-18181B)
 
-本專案為可獨立執行的 Windows 啟動前環境檢查工具，用於在啟動 **Forza Horizon 6** 前執行本機防作弊相容性清潔檢查與 **Xbox 遊戲服務環境診斷**，支援多種遊戲啟動平台（Steam、Xbox / Microsoft Store，以及其他平台的自訂遊戲執行檔或捷徑），並整合微軟官方修復工具連結（`https://aka.ms/GamingRepairTool`）。
+本專案為可獨立執行的 Windows 啟動前環境檢查工具，用於在啟動 **Forza Horizon 6** 前，以啟發式方式檢查部分執行中系統項目，並診斷 **Xbox 遊戲服務環境**。支援多種遊戲啟動平台（Steam、Xbox / Microsoft Store，以及其他平台的自訂遊戲執行檔或捷徑），並整合微軟官方修復工具連結（`https://aka.ms/GamingRepairTool`）。
 
 ---
 
@@ -14,7 +14,13 @@
 
 `Forza-Preflight-Checker` 採用模組化架構設計，提供雙擊即可執行的批次啟動器（`Launch.bat`）、具備非同步掃描與五階段即時進度的深色模式視窗介面、純命令列檢測模式（`-CheckOnly`）、每日執行與錯誤記錄（`Logs/`），以及完整的 Xbox Live 與遊戲服務健康度診斷功能。
 
-本工具僅進行合法的本機環境防呆與唯讀相容性檢查，協助玩家避免因背景殘留工具、核心驅動、外部模組或 Xbox 服務異常而導致遊戲無法啟動、閃退、無法登入或連線風險。
+本工具提供本機啟動前檢查，協助玩家發現可能影響遊戲啟動或連線的已知風險特徵，例如背景工具、執行中的驅動程式、已載入模組或 Xbox 服務異常。
+
+**範圍與限制：**掃描僅比對程式設定的啟發式特徵，不會驗證 Forza 遊戲檔案，也不是 Forza 官方反作弊。顯示未發現阻擋項目，只代表本次掃描未命中已設定的特徵，不能保證系統沒有外掛或其他違規工具；正常軟體也可能被誤判。
+
+**玩家個案回報（非官方確認）：**有玩家回報，先前玩其他單人遊戲時使用 `FateInjector.exe`，忘記關閉後啟動 FH6，接著收到反作弊警告。截圖可確認收到一則日期為 2026-12-04 的 Forza 官方警告，但通知未說明原因，因此不能單憑截圖證明是該程序觸發。本工具的程序關鍵字包含 `injector`，因此若名為 `FateInjector.exe` 的程序仍在執行，通常會被列為待確認項目。啟動 FH6 前，請完全結束其他遊戲使用的修改或注入工具，包括仍在背景或系統匣執行的程序。
+
+![Forza 官方警告（2026-12-04）；通知未列明觸發原因](../screenshots/forza-warning-id-mosaic.png)
 
 ---
 
@@ -29,7 +35,7 @@
      - 檢查 5 項關鍵系統服務：`GamingServices`、`GamingServicesNet`、`XblAuthManager`、`XblGameSave`、`XboxNetApiSvc`（正確區分「手動按需啟動且目前閒置」與「被停用或遺失」狀態，避免誤報）。
      - 檢查 5 項應用程式套件：`Microsoft.GamingServices`、`Microsoft.XboxIdentityProvider`、`Microsoft.Xbox.TCUI`（必要元件），以及 `Microsoft.GamingApp`、`Microsoft.XboxGamingOverlay`（選用元件）。
      - 整合微軟官方修復工具（`https://aka.ms/GamingRepairTool`），並可開啟 Xbox 應用程式使用內建修復功能。
-     - 可在主畫面勾選「略過檢測」，或使用命令列參數 `-SkipXboxCheck`（略過後仍完整執行前四階段防作弊檢查）。
+     - 可在主畫面勾選「略過檢測」，或使用命令列參數 `-SkipXboxCheck`（略過後仍執行前四階段本機風險掃描）。
 2. **現代化深色介面與流暢互動體驗**：
    - **非同步背景掃描與五階段即時狀態列**：掃描於背景執行緒運作，搭配頂部細進度條與五階段狀態卡片（驅動／程序／模組／服務／Xbox），介面全程不卡頓。
    - **彩色風險徽章與分類篩選標籤**：清單以視覺徽章標示嚴重程度（嚴重／阻擋／警告），並提供「全部」、「阻擋與驅動」、「Xbox 環境」即時篩選標籤。
@@ -40,7 +46,7 @@
    - 包含主視窗、深色確認對話框、主控台訊息與記錄檔在內，皆嚴格維持單一語言，不會出現中英文並列或跨語系按鈕。
 4. **禁止自動倒數啟動（必須手動點擊並按「確定」）**：
    - 掃描完成後**絕不會自動倒數啟動遊戲**。
-   - 您可以在確認環境乾淨後直接點選「關閉視窗」自行從慣用平台開啟遊戲；或點選「啟動遊戲」並於彈出的深色確認視窗按下 **「確定」** 後才會啟動遊戲。
+   - 若未偵測到已設定的阻擋特徵，您可以點選「關閉視窗」自行從慣用平台開啟遊戲；或點選「啟動遊戲」並於彈出的深色確認視窗按下 **「確定」** 後才會啟動遊戲。這不代表能保證系統沒有外掛或其他違規工具。
 5. **支援多平台遊戲啟動**：
    - **自動偵測已安裝平台**：自動檢查本機是否已安裝 Microsoft Store / Xbox 版遊戲套件、Steam 版遊戲清單或已儲存的自訂路徑。
    - **Steam**：透過 `steam://rungameid/2483190` 啟動（啟動前會先確認本機已安裝 Steam 客戶端）。
@@ -109,8 +115,8 @@ Launch.bat
 `Launch.bat` 會將所有參數轉傳給 `Check-Before-Forza.ps1`：
 - `Launch.bat -Platform Auto|Steam|Xbox|Custom`：指定預設啟動平台模式。
 - `Launch.bat -CustomLaunchPath "C:\Games\ForzaHorizon6.exe"`：指定自訂遊戲執行檔或捷徑路徑。
-- `Launch.bat -SkipXboxCheck`：略過階段五 Xbox 環境檢測（前四階段防作弊檢查仍完整執行）。
-- `Launch.bat -CheckOnly`：僅於主控台執行掃描並輸出結果與記錄檔，不開啟視窗、不啟動遊戲（結束代碼：`0` 代表環境乾淨、`2` 代表有阻擋風險、`1` 代表執行錯誤）。
+- `Launch.bat -SkipXboxCheck`：略過階段五 Xbox 環境檢測（前四階段本機風險掃描仍會執行）。
+- `Launch.bat -CheckOnly`：僅於主控台執行掃描並輸出結果與記錄檔，不開啟視窗、不啟動遊戲（結束代碼：`0` 代表未偵測到阻擋特徵、`2` 代表偵測到阻擋項目、`1` 代表執行錯誤）。`0` 不代表能保證系統沒有外掛或其他違規工具。
 - `Launch.bat -NoPause`：略過 `Launch.bat` 結束時的「請按任意鍵繼續」暫停提示（適合自動化腳本呼叫）。
 - `Launch.bat -Lang Auto|zh-TW|en`：預設為 `Auto`（依系統顯示語言自動切換），亦可手動指定語系。
 - `Launch.bat -KeepConsole`：開啟視窗時保留背後的主控台視窗不隱藏。
@@ -129,9 +135,9 @@ Launch.bat
 </details>
 
 <details>
-<summary>全部檢查通過</summary>
+<summary>未偵測到阻擋特徵</summary>
 
-![環境乾淨的啟動前檢查結果](../screenshots/02-clean-result.png)
+![未偵測到阻擋特徵的啟動前檢查結果](../screenshots/02-clean-result.png)
 
 </details>
 
@@ -229,7 +235,7 @@ powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Prefli
 ## 11. 錯誤處理與記錄檔
 
 - **結束代碼規範**：
-  - `0`：環境檢查通過（或使用者已確認啟動遊戲）。
+  - `0`：未偵測到阻擋特徵（或使用者已確認啟動遊戲）；不代表能保證系統沒有外掛或其他違規工具。
   - `1`：發生執行錯誤、參數無效，或找不到模組／`Check-Before-Forza.ps1`。
   - `2`：偵測到未排除的阻擋風險或核心驅動殘留（已鎖定啟動）。
 - **記錄檔位置**（儲存於 `Logs/` 資料夾並已排除於版本控制外）：
