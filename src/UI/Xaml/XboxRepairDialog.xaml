@@ -95,19 +95,15 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <Button x:Name="BtnDownloadRunRepair" Grid.Column="0" Background="#0E7490" BorderBrush="#06B6D4" Margin="0,0,8,0"/>
-            <Button x:Name="BtnOpenRepairUrl" Grid.Column="1" Margin="0,0,8,0"/>
-            <Button x:Name="BtnOpenXboxApp" Grid.Column="2" Margin="0,0,8,0"/>
-            <Button x:Name="BtnXboxSkip" Grid.Column="4" Margin="0,0,8,0"/>
-            <Button x:Name="BtnXboxRecheck" Grid.Column="5" Margin="0,0,8,0"/>
-            <Button x:Name="BtnXboxClose" Grid.Column="6" Background="#363948" BorderBrush="#4C5165"/>
+            <Button x:Name="BtnOpenXboxApp" Grid.Column="1" Margin="0,0,8,0"/>
+            <Button x:Name="BtnXboxRecheck" Grid.Column="3" Margin="0,0,8,0"/>
+            <Button x:Name="BtnXboxClose" Grid.Column="4" Background="#363948" BorderBrush="#4C5165"/>
         </Grid>
     </Grid>
 </Window>

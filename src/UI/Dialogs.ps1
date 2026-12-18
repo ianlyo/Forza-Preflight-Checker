@@ -121,8 +121,11 @@ function Show-XboxRepairDialog {
     param(
         [Parameter(Mandatory = $true)]$OwnerWindow,
         [Parameter(Mandatory = $true)]$InitialScanResult,
+        [Parameter(Mandatory = $true)][string]$SrcRoot,
+        [Parameter(Mandatory = $true)][string]$LangCode,
+        [int[]]$SelfPids = @(),
         [Parameter(Mandatory = $true)][scriptblock]$OnRescanRequested,
-        [scriptblock]$OnSkipXboxRequested
+        [scriptblock]$OnRescanStarted
     )
 
     $cfg = Get-PreflightAppConfig
@@ -141,9 +144,7 @@ function Show-XboxRepairDialog {
     $txtRepairProgress    = $dlg.FindName("TxtRepairProgress")
     $txtXboxRepairNote    = $dlg.FindName("TxtXboxRepairNote")
     $btnDownloadRunRepair = $dlg.FindName("BtnDownloadRunRepair")
-    $btnOpenRepairUrl     = $dlg.FindName("BtnOpenRepairUrl")
     $btnOpenXboxApp       = $dlg.FindName("BtnOpenXboxApp")
-    $btnXboxSkip          = $dlg.FindName("BtnXboxSkip")
     $btnXboxRecheck       = $dlg.FindName("BtnXboxRecheck")
     $btnXboxClose         = $dlg.FindName("BtnXboxClose")
 
@@ -158,9 +159,7 @@ function Show-XboxRepairDialog {
     $mnuXboxCopy.Header           = Get-Text -Key "Menu.CopyDetail"
     $txtXboxRepairNote.Text       = Get-Text -Key "XboxDlg.Note"
     $btnDownloadRunRepair.Content = Get-Text -Key "XboxDlg.BtnDownloadRun"
-    $btnOpenRepairUrl.Content     = Get-Text -Key "XboxDlg.BtnOpenWeb"
     $btnOpenXboxApp.Content       = Get-Text -Key "XboxDlg.BtnOpenXboxApp"
-    $btnXboxSkip.Content          = Get-Text -Key "XboxDlg.BtnSkip"
     $btnXboxRecheck.Content       = Get-Text -Key "XboxDlg.BtnRecheck"
     $btnXboxClose.Content         = Get-Text -Key "Common.Close"
 
@@ -358,24 +357,13 @@ function Show-XboxRepairDialog {
         $pollTimer.Start()
     })
 
-    $btnOpenRepairUrl.Add_Click({
-        try {
-            Write-LocalizedLog `
-                -Zh "使用者於瀏覽器開啟官方修復連結：$($cfg.GamingRepairToolUrl)" `
-                -En "User opened official repair URL in browser: $($cfg.GamingRepairToolUrl)" `
-                -Level "INFO"
-            Start-Process $cfg.GamingRepairToolUrl -ErrorAction Stop
-        } catch {
-            Show-FatalError -Message $_.Exception.Message -OwnerWindow $dlg
-        }
-    })
 
     $btnOpenXboxApp.Add_Click({
         $xboxPkg = Get-AppxPackage -Name "Microsoft.GamingApp" -ErrorAction SilentlyContinue
         if (-not $xboxPkg) {
             [void](Show-AppDialog `
                 -Title (Select-Text -Zh "未安裝 Xbox 應用程式" -En "Xbox App Not Installed") `
-                -Message (Select-Text -Zh "系統尚未安裝 Xbox 應用程式，請改用「下載並執行修復工具」或「開啟官方網頁」。" -En "Xbox PC App is not installed. Please use 'Download & Run Tool' or 'Open Website'.") `
+                -Message (Select-Text -Zh "系統尚未安裝 Xbox 應用程式，請使用「下載並執行修復工具」。" -En "Xbox PC App is not installed. Please use 'Download & Run Tool'.") `
                 -Buttons "OK" -Tone "Info" -OwnerWindow $dlg)
             return
         }
@@ -397,20 +385,117 @@ function Show-XboxRepairDialog {
         }
     })
 
-    $btnXboxSkip.Add_Click({
-        if ($OnSkipXboxRequested) { & $OnSkipXboxRequested }
-        $dlg.Close()
-    })
+
+    $activeRescan = @{
+        Timer      = $null
+        PowerShell = $null
+        Runspace   = $null
+        Sync       = $null
+    }
+
+    $cleanupRescan = {
+        if ($activeRescan.Timer) {
+            try { $activeRescan.Timer.Stop() } catch {}
+            $activeRescan.Timer = $null
+        }
+        if ($activeRescan.PowerShell) {
+            try { $activeRescan.PowerShell.Dispose() } catch {}
+            $activeRescan.PowerShell = $null
+        }
+        if ($activeRescan.Runspace) {
+            try { $activeRescan.Runspace.Close(); $activeRescan.Runspace.Dispose() } catch {}
+            $activeRescan.Runspace = $null
+        }
+        $activeRescan.Sync = $null
+    }
 
     $btnXboxRecheck.Add_Click({
-        $updatedScan = & $OnRescanRequested
-        if ($updatedScan -and $updatedScan.XboxReport) {
-            & $bindXboxReport $updatedScan.XboxReport
-        }
+        if ($activeRescan.Sync) { return }
+        if ($OnRescanStarted) { & $OnRescanStarted }
+
+        $dlg.Cursor = [System.Windows.Input.Cursors]::Wait
+        $btnXboxRecheck.IsEnabled = $false
+        $btnDownloadRunRepair.IsEnabled = $false
+        $btnOpenXboxApp.IsEnabled = $false
+        $pnlRepairProgress.Visibility = [System.Windows.Visibility]::Visible
+        $txtRepairProgress.Text = Get-Text -Key "XboxDlg.Rescanning"
+
+        $syncState = [hashtable]::Synchronized(@{
+            CurrentStage = 1
+            IsDone = $false
+            Result = $null
+            PlatformSnapshot = $null
+            ErrorText = ""
+        })
+
+        $iss = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
+        $rs = [System.Management.Automation.Runspaces.RunspaceFactory]::CreateRunspace($iss)
+        $rs.Open()
+
+        $ps = [powershell]::Create()
+        $ps.Runspace = $rs
+        [void]$ps.AddScript({
+            param($ScanSrcRoot, $ScanLangCode, $ParentSelfPids, $Sync)
+            try {
+                . (Join-Path $ScanSrcRoot "Config\AppConfig.ps1")
+                . (Join-Path $ScanSrcRoot "Config\LocalizationStrings.ps1")
+                . (Join-Path $ScanSrcRoot "Core\ProcessManager.ps1")
+                . (Join-Path $ScanSrcRoot "Core\PlatformLauncher.ps1")
+                . (Join-Path $ScanSrcRoot "Core\ScanEngine.ps1")
+
+                $script:CurrentLang = $ScanLangCode
+                $Sync.PlatformSnapshot = Update-PlatformEnvironmentSnapshot
+                $Sync.Result = Invoke-EnvironmentScan -SkipXbox $false -SelfPids $ParentSelfPids -ProgressState $Sync
+            } catch {
+                $Sync.ErrorText = $_.Exception.Message
+            } finally {
+                $Sync.IsDone = $true
+            }
+        }).AddArgument($SrcRoot).AddArgument($LangCode).AddArgument($SelfPids).AddArgument($syncState)
+
+        $activeRescan.Sync = $syncState
+        $activeRescan.Runspace = $rs
+        $activeRescan.PowerShell = $ps
+        [void]$ps.BeginInvoke()
+
+        $pollTimer = New-Object System.Windows.Threading.DispatcherTimer
+        $pollTimer.Interval = [TimeSpan]::FromMilliseconds(80)
+        $pollTimer.Add_Tick({
+            param($sender, $e)
+            $sync = $activeRescan.Sync
+            if (-not $sync) { return }
+
+            if (-not $sync.IsDone) {
+                $stage = [int]$sync.CurrentStage
+                if ($stage -ge 1 -and $stage -le 5) {
+                    $txtRepairProgress.Text = Get-Text -Key "XboxDlg.RescanningStage" -FormatArgs @($stage, (Get-Text -Key ("Stage.{0}.Title" -f $stage)))
+                }
+                return
+            }
+
+            $completed = $sync
+            & $cleanupRescan
+            $dlg.Cursor = [System.Windows.Input.Cursors]::Arrow
+            $pnlRepairProgress.Visibility = [System.Windows.Visibility]::Collapsed
+            $btnXboxRecheck.IsEnabled = $true
+            $btnDownloadRunRepair.IsEnabled = $true
+            $btnOpenXboxApp.IsEnabled = $true
+
+            if ($completed.ErrorText) {
+                Write-LocalizedLog -Zh "Xbox 環境重新檢測失敗：$($completed.ErrorText)" -En "Xbox environment re-check failed: $($completed.ErrorText)" -Level "ERROR"
+                [void](Show-AppDialog -Title (Select-Text -Zh "檢測失敗" -En "Scan Failed") -Message $completed.ErrorText -Buttons "OK" -Tone "Warn" -OwnerWindow $dlg)
+                return
+            }
+
+            & $bindXboxReport $completed.Result.XboxReport
+            & $OnRescanRequested $completed.Result $completed.PlatformSnapshot
+        })
+        $activeRescan.Timer = $pollTimer
+        $pollTimer.Start()
     })
 
     $btnXboxClose.Add_Click({ $dlg.Close() })
-    $dlg.Add_Closed({ & $cleanupDownload })
+    $dlg.Add_Closed({ & $cleanupDownload; & $cleanupRescan })
 
     [void]$dlg.ShowDialog()
 }

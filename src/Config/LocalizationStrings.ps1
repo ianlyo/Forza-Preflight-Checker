@@ -192,9 +192,9 @@ $script:LocalizationTable = [ordered]@{
     "XboxDlg.ColDetail"           = @{ Zh = "診斷結果"; En = "Details" }
     "XboxDlg.Note"                = @{ Zh = "微軟官方修復工具：https://aka.ms/GamingRepairTool（啟動時會由系統詢問系統管理員權限）"; En = "Official Microsoft Repair Tool: https://aka.ms/GamingRepairTool (Prompts Windows UAC when launched)" }
     "XboxDlg.BtnDownloadRun"      = @{ Zh = "下載並執行修復工具"; En = "Download & Run Tool" }
-    "XboxDlg.BtnOpenWeb"          = @{ Zh = "開啟官方網頁"; En = "Open Website" }
+
     "XboxDlg.BtnOpenXboxApp"      = @{ Zh = "開啟 Xbox 應用程式"; En = "Open Xbox App" }
-    "XboxDlg.BtnSkip"             = @{ Zh = "略過檢測"; En = "Skip Check" }
+
     "XboxDlg.BtnRecheck"          = @{ Zh = "重新檢測"; En = "Re-check" }
     "XboxDlg.BannerSkippedTitle"  = @{ Zh = "目前已略過 Xbox 環境自動檢測"; En = "Xbox Auto-Check is Skipped" }
     "XboxDlg.BannerSkippedSub"    = @{ Zh = "點擊「重新檢測」可立即執行診斷，或直接使用下方官方修復工具。"; En = "Click 'Re-check' to run diagnostics now, or use the official repair options below." }
@@ -204,6 +204,8 @@ $script:LocalizationTable = [ordered]@{
     "XboxDlg.BannerWarnSub"       = @{ Zh = "建議點擊「下載並執行修復工具」修復遊戲服務與 Xbox 登入元件。"; En = "Click 'Download & Run Tool' below to repair Gaming Services and Xbox components." }
     "XboxDlg.Downloading"         = @{ Zh = "正在從微軟伺服器下載 GamingRepairTool.exe..."; En = "Downloading GamingRepairTool.exe from Microsoft..." }
     "XboxDlg.Verifying"           = @{ Zh = "正在驗證 Microsoft 數位簽章..."; En = "Verifying Microsoft Authenticode signature..." }
+    "XboxDlg.Rescanning"          = @{ Zh = "正在重新檢測 Xbox 與遊戲服務..."; En = "Re-checking Xbox and Gaming Services..." }
+    "XboxDlg.RescanningStage"     = @{ Zh = "正在檢測第 {0}/5 階段：{1}"; En = "Scanning stage {0}/5: {1}" }
 }
 
 function Get-Text {

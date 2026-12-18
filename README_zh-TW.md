@@ -28,8 +28,8 @@
    - **階段五 — Xbox 環境檢測與官方修復整合（支援略過）**：
      - 檢查 5 項關鍵系統服務：`GamingServices`、`GamingServicesNet`、`XblAuthManager`、`XblGameSave`、`XboxNetApiSvc`（正確區分「手動按需啟動且目前閒置」與「被停用或遺失」狀態，避免誤報）。
      - 檢查 5 項應用程式套件：`Microsoft.GamingServices`、`Microsoft.XboxIdentityProvider`、`Microsoft.Xbox.TCUI`（必要元件），以及 `Microsoft.GamingApp`、`Microsoft.XboxGamingOverlay`（選用元件）。
-     - 整合微軟官方修復工具（`https://aka.ms/GamingRepairTool`）與官方說明頁面（`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`）。
-     - 可在介面勾選「略過檢測」、於診斷視窗點選「略過檢測」，或使用命令列參數 `-SkipXboxCheck`（略過後仍完整執行前四階段防作弊檢查）。
+     - 整合微軟官方修復工具（`https://aka.ms/GamingRepairTool`），並可開啟 Xbox 應用程式使用內建修復功能。
+     - 可在主畫面勾選「略過檢測」，或使用命令列參數 `-SkipXboxCheck`（略過後仍完整執行前四階段防作弊檢查）。
 2. **現代化深色介面與流暢互動體驗**：
    - **非同步背景掃描與五階段即時狀態列**：掃描於背景執行緒運作，搭配頂部細進度條與五階段狀態卡片（驅動／程序／模組／服務／Xbox），介面全程不卡頓。
    - **彩色風險徽章與分類篩選標籤**：清單以視覺徽章標示嚴重程度（嚴重／阻擋／警告），並提供「全部」、「阻擋與驅動」、「Xbox 環境」即時篩選標籤。
@@ -66,6 +66,16 @@
 2. 請確認 `Launch.bat`、`Check-Before-Forza.ps1` 與 `src/` 資料夾位於同一個目錄內。
 3. 不會修改系統登錄檔、不會安裝背景常駐服務，也不會更動全域 PowerShell 設定。
 
+### 一鍵遠端執行
+
+專案也提供 bootstrapper，會先將完整專案下載到 `%LOCALAPPDATA%`，再從本機啟動主程式。這是必要的，因為檢查器依賴多個相對路徑的 PowerShell 模組與 XAML 檔案。
+
+```powershell
+irm https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1 | iex
+```
+
+bootstrapper 更新時會保留 `Logs/` 與 `user-settings.json`。請在執行前自行檢查遠端腳本；`irm ... | iex` 會直接執行從網際網路下載的程式碼。若希望完整檢查內容，建議先 clone 或下載專案，再使用 `Launch.bat`。
+
 ---
 
 ## 5. 快速開始
@@ -89,7 +99,7 @@ Launch.bat
 - **確認啟動遊戲**：點擊右下角「啟動遊戲」，檢視確認視窗中的平台與目標，按下「確定」才會啟動；按下「取消」則不啟動。
 - **僅檢查不啟動**：檢查通過後直接點擊「關閉視窗」即可離開工具（視窗模式正常結束時會直接關閉，不會多出按鍵暫停畫面）。
 - **處理風險程序**：選取單筆項目（或雙擊／右鍵）點擊情境動作按鈕（「關閉選取程序」、「開啟服務管理」、「開啟 Xbox 修復」或「檢視重開機說明」），或點擊「一鍵關閉風險」（每次皆會先彈出確認視窗）。
-- **Xbox 診斷與修復**：點擊「Xbox 診斷與修復」檢視 10 項元件狀態，並可非同步下載並驗證 Microsoft 數位簽章後執行官方修復工具、開啟官方網頁、開啟 Xbox 應用程式或略過檢測。
+- **Xbox 診斷與修復**：點擊「Xbox 診斷與修復」檢視 10 項元件狀態，並可在背景重新檢測、下載並驗證 Microsoft 數位簽章後執行官方修復工具、開啟 Xbox 應用程式或略過檢測。
 
 ### 命令列參數（進階用法）
 `Launch.bat` 會將所有參數轉傳給 `Check-Before-Forza.ps1`：
@@ -108,8 +118,9 @@ Launch.bat
 ```text
 Forza-Preflight-Checker/
 │
-├── Check-Before-Forza.ps1              # 主程式進入點（CLI/GUI 啟動器，UTF-8 含 BOM）
-├── Launch.bat                          # Windows 批次雙擊啟動器（純 ASCII，CRLF）
+├── Check-Before-Forza.ps1              # 主程式進入點（CLI/GUI，UTF-8 含 BOM）
+├── OneClick.ps1                         # 遠端一鍵下載／啟動 bootstrapper
+├── Launch.bat                           # Windows 批次雙擊啟動器（純 ASCII，CRLF）
 ├── README.md                           # 英文版說明文件
 ├── README_zh-TW.md                     # 繁體中文說明文件（本文件）
 ├── .gitattributes                      # 固定 .ps1/.xaml/.bat 使用 CRLF 換行

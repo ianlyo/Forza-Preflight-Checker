@@ -517,6 +517,7 @@ function Start-PreflightGui {
         & $cleanupAsyncScan
 
         $uiState.IsScanning = $true
+        $window.Cursor = [System.Windows.Input.Cursors]::Wait
         $btnRescan.IsEnabled = $false
         $btnLaunch.IsEnabled = $false
         $btnCloseSelected.IsEnabled = $false
@@ -598,6 +599,7 @@ function Start-PreflightGui {
             $finalSync = $sync
             & $cleanupAsyncScan
             $uiState.IsScanning = $false
+            $window.Cursor = [System.Windows.Input.Cursors]::Arrow
             $scanProgressBar.Visibility = [System.Windows.Visibility]::Collapsed
             $pnlScanningState.Visibility = [System.Windows.Visibility]::Collapsed
             $btnRescan.IsEnabled = $true
@@ -645,24 +647,25 @@ function Start-PreflightGui {
     # Shared Xbox Diagnostics Modal launcher (eliminates duplicate callback code)
     $openXboxDiagnosticsModal = {
         if (-not $uiState.CurrentScanResult) { return }
-        Show-XboxRepairDialog -OwnerWindow $window -InitialScanResult $uiState.CurrentScanResult -OnRescanRequested {
-            if ($chkSkipXbox.IsChecked) {
-                $chkSkipXbox.IsChecked = $false
-                $script:UserSettings.SkipXboxCheck = $false
-                Save-UserSettings -SelectedPlatform (& $getSelectedPlatformMode) -SelectedCustomPath $script:UserSettings.CustomLaunchPath -SelectedSkipXbox $false
+        Show-XboxRepairDialog `
+            -OwnerWindow $window `
+            -InitialScanResult $uiState.CurrentScanResult `
+            -SrcRoot $SrcRoot `
+            -LangCode $script:CurrentLang `
+            -SelfPids $SelfPids `
+            -OnRescanStarted {
+                if ($chkSkipXbox.IsChecked) {
+                    $chkSkipXbox.IsChecked = $false
+                    $script:UserSettings.SkipXboxCheck = $false
+                    Save-UserSettings -SelectedPlatform (& $getSelectedPlatformMode) -SelectedCustomPath $script:UserSettings.CustomLaunchPath -SelectedSkipXbox $false
+                }
+            } `
+            -OnRescanRequested {
+                param($freshScan, $freshSnap)
+                $script:CachedPlatformSnapshot = $freshSnap
+                $uiState.CurrentScanResult = $freshScan
+                & $renderCompletedScanState
             }
-            $freshSnap = Update-PlatformEnvironmentSnapshot
-            $script:CachedPlatformSnapshot = $freshSnap
-            $freshScan = Invoke-EnvironmentScan -SkipXbox $false -SelfPids $SelfPids
-            $uiState.CurrentScanResult = $freshScan
-            & $renderCompletedScanState
-            return $freshScan
-        } -OnSkipXboxRequested {
-            $chkSkipXbox.IsChecked = $true
-            $script:UserSettings.SkipXboxCheck = $true
-            Save-UserSettings -SelectedPlatform (& $getSelectedPlatformMode) -SelectedCustomPath $script:UserSettings.CustomLaunchPath -SelectedSkipXbox $true
-            & $startAsyncScan
-        }
     }
 
     # When a close attempt fails and we are not elevated, offer to relaunch as administrator.

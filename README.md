@@ -66,6 +66,16 @@ This project is fully portable and requires no installer:
 2. Keep `Launch.bat`, `Check-Before-Forza.ps1`, and the `src/` folder in the same directory.
 3. No registry keys, background services, or global PowerShell settings are modified.
 
+### One-click remote launch
+
+The repository also includes a bootstrapper that downloads the project to `%LOCALAPPDATA%` and then runs the complete local copy. This is required because the checker uses multiple relative PowerShell modules and XAML files.
+
+```powershell
+irm https://raw.githubusercontent.com/ianlyo/Forza-Preflight-Checker/main/OneClick.ps1 | iex
+```
+
+The bootstrapper preserves `Logs/` and `user-settings.json` between updates. Review remote scripts before running them; `irm ... | iex` executes code downloaded from the Internet. For a manually auditable run, clone or download the repository and use `Launch.bat` instead.
+
 ---
 
 ## 5. Quick Start
@@ -108,7 +118,8 @@ Launch.bat
 ```text
 Forza-Preflight-Checker/
 │
-├── Check-Before-Forza.ps1              # Root CLI/GUI bootstrapper entrypoint (UTF-8 with BOM)
+├── Check-Before-Forza.ps1              # Root CLI/GUI entrypoint (UTF-8 with BOM)
+├── OneClick.ps1                         # Remote one-click download/bootstrapper
 ├── Launch.bat                          # Double-click Windows Batch launcher (pure ASCII, CRLF)
 ├── README.md                           # English documentation (this file)
 ├── README_zh-TW.md                     # Traditional Chinese documentation
