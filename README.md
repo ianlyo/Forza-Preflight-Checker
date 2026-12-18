@@ -1,24 +1,24 @@
 # Forza Pre-Launch & Xbox Environment Checker
 
-English | [繁體中文](README_zh-TW.md)
+English | [Traditional Chinese Documentation](README_zh-TW.md)
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(64--bit)-0078D6?logo=windows&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF%20Dark%20Mode-18181B)
 
-A standalone bilingual (Traditional Chinese / English) Windows utility designed to run local anti-cheat cleanliness checks and **Xbox / Gaming Services environment diagnostics** before launching **Forza Horizon 6** via Steam (`steam://rungameid/2483190`), with integrated support for Microsoft's official repair tool (`https://aka.ms/GamingRepairTool`).
+A standalone Windows pre-launch utility designed to run local anti-cheat cleanliness checks and **Xbox / Gaming Services environment diagnostics** before playing **Forza Horizon 6** across multiple platforms (**Steam**, **Xbox / Microsoft Store**, or **any other launcher / custom executable / shortcut**), with integrated support for Microsoft's official repair tool (`https://aka.ms/GamingRepairTool`).
 
 ---
 
 ## 1. Project Overview
 
-`Forza-Preflight-Checker` packages the original PowerShell pre-launch script into a self-contained, portable Windows project featuring a double-clickable Batch launcher (`Launch.bat`), a dark-mode WPF interactive GUI, a headless CLI check mode (`-CheckOnly`), daily execution and error logs (`Logs/`), and built-in Xbox Live / Gaming Services health diagnostics.
+`Forza-Preflight-Checker` packages local pre-flight checks into a modular, portable Windows tool featuring a double-clickable Batch launcher (`Launch.bat`), a modern dark-mode WPF GUI with non-blocking async scanning, a headless CLI check mode (`-CheckOnly`), daily execution and error logs (`Logs/`), multi-platform launch support, and Xbox Live / Gaming Services health diagnostics.
 
 This tool performs only legitimate local pre-flight and read-only compatibility checks to help players prevent launch failures, sign-in errors, or accidental online risks caused by leftover tools, kernel drivers, injected modules, or broken Xbox services.
 
 ---
 
-## 2. Features
+## 2. Key Features
 
 1. **Five-Stage System & Xbox Environment Scan**:
    - **Stage 1 — Kernel Driver Check**: Inspects running Windows kernel drivers (`Win32_SystemDriver`) for `dbk64`, `dbk32`, `cedriver`, and `cheatengine`, which require a full Windows reboot to unload.
@@ -28,17 +28,24 @@ This tool performs only legitimate local pre-flight and read-only compatibility 
    - **Stage 5 — Xbox Environment Detection & Official Repair Integration (Skippable)**:
      - Inspects 5 Windows services: `GamingServices`, `GamingServicesNet`, `XblAuthManager`, `XblGameSave`, and `XboxNetApiSvc` (properly distinguishing healthy demand-start `Manual`/`Stopped` services from `Disabled` or missing services).
      - Inspects 5 Appx packages: `Microsoft.GamingServices`, `Microsoft.XboxIdentityProvider`, and `Microsoft.Xbox.TCUI` (essential), plus `Microsoft.GamingApp` and `Microsoft.XboxGamingOverlay` (optional).
-     - Integrates Microsoft's official **Gaming Services Repair Tool (`https://aka.ms/GamingRepairTool`)** modal dialog and support guide (`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`).
-     - **Skippable Xbox Check**: Users can check **Skip Xbox Check** in the main window, click **Skip Check** in the repair dialog, or pass `-SkipXboxCheck` via CLI (Stages 1–4 anti-cheat cleanliness checks always remain active).
-2. **Dark-Mode WPF GUI & Risk Management**:
-   - Provides **Close Selected**, **Close All Risks** (graceful window close first, force-stop on timeout), and **Rescan** actions.
-   - Automatically counts down 3 seconds to launch Forza Horizon 6 via Steam when anti-cheat and Xbox checks are clean (or when anti-cheat passes and Xbox check is skipped; cancellable anytime).
-   - Enables native Windows 11 dark title bar via DWM API.
-3. **Xbox Diagnostics & Repair Dialog**:
-   - Displays live status of all 10 Xbox components and provides user-triggered options: download & run `GamingRepairTool.exe` after verifying its Microsoft Authenticode signature, open `https://aka.ms/GamingRepairTool` in the browser, launch the Xbox App (`xbox://`), or click **Skip Check**.
-4. **Automatic Logging & Ancestor Self-Exclusion**:
-   - Excludes self and up to 2 ancestor PIDs to prevent false positives from launcher command lines or folder names.
-   - Saves bilingual `[中文]` / `[EN]` logs inside `Logs/`.
+     - Integrates Microsoft's official **Gaming Services Repair Tool (`https://aka.ms/GamingRepairTool`)** and support guide (`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`).
+     - Skippable via **Skip** in the main window, **Skip Check** in the repair dialog, or `-SkipXboxCheck` on the command line (Stages 1–4 anti-cheat checks always remain active).
+2. **Modern Dark-Mode UI & Responsive UX**:
+   - **Non-Blocking Async Scanning & Live 5-Stage Stepper**: Runs scans on a background Runspace with a live 5-stage progress card strip and slim progress bar so the window stays responsive.
+   - **Color-Coded Severity Badges & Category Filter Pills**: Visual status pills (`Critical`, `Blocked`, `Warning`) and instant filter tabs (**All**, **Blocking**, **Xbox**).
+   - **Context-Sensitive Actions, Right-Click Menu & Keyboard Shortcuts**: Selecting a row updates the action button (`End Process`, `Open Services`, `Xbox Repair`, or `Reboot Info`), supports double-click and right-click context actions (including **Open File Location** and **Copy Details**), plus `F5` (Rescan), `Delete` (End Process), and `Ctrl+C` (Copy Item).
+   - **One-Click Diagnostic Export**: Copy a clean diagnostic report to the clipboard via **Copy Report**, or open `Logs/` directly via **Logs**.
+3. **Automatic System-Language Detection (Strict Single-Language UI & Logs)**:
+   - Automatically detects your Windows display language on startup (Chinese systems render purely in Traditional Chinese; non-Chinese systems render purely in English).
+   - Every window, dark modal confirmation dialog, console line, and log entry strictly uses a single language without mixing two languages together.
+4. **No Unattended Auto-Launch (Explicit Confirmation Required)**:
+   - The checker **never auto-launches the game on a countdown timer**.
+   - Once checks pass, you can either click **Close** and start the game manually from any launcher, or click **Launch Game** and explicitly press **OK** in the confirmation dialog to launch.
+5. **Multi-Platform Launch Support**:
+   - **Auto-detect installed platform**: Automatically checks for an installed Microsoft Store / Xbox Forza Horizon 6 package, a local Steam `appmanifest_2483190.acf` manifest, or a saved custom shortcut/executable.
+   - **Steam**: Launches via `steam://rungameid/2483190` after verifying that the Steam client is installed.
+   - **Xbox / Microsoft Store**: Launches the detected Microsoft Store / Game Pass package directly via `shell:AppsFolder`, or opens the Xbox App (`xbox://`) if the Store package is not directly detected.
+   - **Custom shortcut or executable (Other platforms)**: Lets you browse for any `.exe` game binary, `.lnk` shortcut, or `.url` launcher shortcut (such as Epic Games, Battle.net, or custom desktop shortcuts) and remembers your choice locally in `user-settings.json`.
 
 ---
 
@@ -46,54 +53,52 @@ This tool performs only legitimate local pre-flight and read-only compatibility 
 
 - **Operating System**: Windows 10 or Windows 11 (64-bit)
 - **PowerShell**: Windows PowerShell 5.1 (built into Windows)
-- **.NET Framework / WPF**: Built-in Windows assemblies (`PresentationFramework`, `PresentationCore`, `WindowsBase`, `System.Windows.Forms`)
-- **Game Client**: Steam installed with Forza Horizon 6 (Steam App ID: `2483190`)
-- **Internet Connection (Optional)**: Only required if you manually click to download or open `https://aka.ms/GamingRepairTool`
-- **Zero Third-Party Dependencies**: No external PowerShell modules required
+- **.NET Framework / WPF**: Built-in Windows WPF assemblies
+- **Game Platform**: Works with Steam, Xbox / Microsoft Store, or any custom game executable / launcher shortcut
+- **Internet Connection (Optional)**: Only required if you manually choose to download or open `https://aka.ms/GamingRepairTool`
 
 ---
 
 ## 4. Installation
 
 This project is fully portable and requires no installer:
-1. Place the entire `Forza-Preflight-Checker` folder anywhere on a local drive (paths with spaces and parentheses are supported, e.g., `D:\MyProject_Coding\Forza-Preflight-Checker\`).
-2. Keep `Launch.bat` and `Check-Before-Forza.ps1` in the same directory.
+1. Place the `Forza-Preflight-Checker` folder anywhere on a local drive (paths with spaces and parentheses are supported).
+2. Keep `Launch.bat`, `Check-Before-Forza.ps1`, and the `src/` folder in the same directory.
 3. No registry keys, background services, or global PowerShell settings are modified.
 
 ---
 
 ## 5. Quick Start
 
-1. Open the project folder `D:\MyProject_Coding\Forza-Preflight-Checker\`.
-2. Double-click **`Launch.bat`**.
-3. The dark-mode GUI opens automatically and runs all 5 scan stages:
-   - **All Green**: Counts down 3 seconds (by default) and launches Forza Horizon 6 via Steam.
-   - **Blocking Risks Found**: Disables the launch button until flagged processes/services are closed (or Windows is rebooted for kernel drivers) and you click **Rescan**.
-   - **Xbox Environment Warnings**: Pauses auto-launch with an amber banner; click **Xbox Repair** to troubleshoot, check **Skip Xbox Check** to bypass Stage 5, or click **Launch Game** manually (Xbox warnings never hard-block manual launch).
+1. Double-click **`Launch.bat`**.
+2. The dark-mode window opens immediately and runs all 5 scan stages asynchronously:
+   - **All Checks Passed**: Displays a green status banner without auto-launching the game. Verify your **Platform**, click **Launch Game**, and press **OK** to confirm — or click **Close** to launch the game yourself.
+   - **Blocking Risks Found**: Disables the launch button until flagged processes/services are closed (or Windows is rebooted for kernel drivers) and you click **Rescan** (or press `F5`).
+   - **Xbox Environment Warnings**: Displays an amber warning banner; click **Xbox Repair** to troubleshoot, check **Skip** to bypass Stage 5, or click **Launch Game** and confirm manually.
 
 ---
 
-## 6. How to Use
+## 6. Usage
 
 ### Interactive GUI Mode (Default)
 Double-click `Launch.bat` or run it from Command Prompt:
 ```bat
 Launch.bat
 ```
-- **Cancel Auto-Launch**: Click **Cancel Auto-Launch** on the banner or uncheck **Auto-launch when clean**.
-- **Resolve Flagged Items**: Select a row and click **Close Selected**, or click **Close All Risks** for all closable processes.
-- **Skip Xbox Check**: Check **Skip Xbox Check** on the main window if you prefer to bypass Stage 5 Xbox / Gaming Services detection (Stages 1–4 anti-cheat checks still run).
-- **Xbox Diagnostics & Repair**: Click **Xbox Repair** to inspect all 10 Xbox services/packages and choose from:
-  1. **Download & Run Tool**: Downloads `GamingRepairTool.exe` from `https://aka.ms/GamingRepairTool` to `%TEMP%`, **verifies its Microsoft Authenticode signature**, and launches it (triggers a Windows UAC prompt).
-  2. **Open URL**: Opens `https://aka.ms/GamingRepairTool` in your default browser (official support guide: `https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`).
-  3. **Open Xbox App**: Launches `xbox://` if `Microsoft.GamingApp` is installed and displays the built-in repair path.
-  4. **Skip Check**: Enables skipping Xbox auto-checks and closes the repair dialog (uncheck anytime to resume).
+- **Select Launch Platform**: Choose **Auto-detect installed platform**, **Steam**, **Xbox / Microsoft Store**, or **Custom shortcut or executable** from the **Platform** dropdown. When **Custom** is selected, click **Browse...** to select a `.exe`, `.lnk`, or `.url` file (saved automatically to `user-settings.json`).
+- **Confirm Game Launch**: Click **Launch Game** and press **OK** in the confirmation dialog to launch, or **Cancel** to stay in the checker.
+- **Check Without Launching**: Click **Close** anytime after reviewing scan results (GUI exits cleanly without prompting to press a key).
+- **Resolve Flagged Items**: Select a row (or double-click / right-click) and click the context action button (**End Process**, **Open Services**, **Xbox Repair**, or **Reboot Info**), or click **Close All Risks** (always asks for explicit confirmation first).
+- **Xbox Diagnostics & Repair**: Click **Xbox Repair** to inspect all 10 Xbox services/packages, download and run `GamingRepairTool.exe` asynchronously (with Microsoft Authenticode signature verification), open the official website, launch the Xbox App, or skip Xbox checks.
 
 ### CLI Parameters (Advanced)
 `Launch.bat` forwards all arguments to `Check-Before-Forza.ps1`:
-- `Launch.bat -SkipXboxCheck`: Opens the GUI with Stage 5 Xbox / Gaming Services detection skipped by default (Stages 1–4 anti-cheat checks still run).
-- `Launch.bat -CheckOnly`: Runs headless CLI scan, writes bilingual output and logs without opening the GUI or launching the game (Exit codes: `0` clean, `2` blocking items found, `1` error). Can be combined with `-SkipXboxCheck` (`Launch.bat -CheckOnly -SkipXboxCheck`).
-- `Launch.bat -NoAutoLaunch`: Opens the GUI with auto-launch countdown unchecked.
+- `Launch.bat -Platform Auto|Steam|Xbox|Custom`: Overrides the selected launch platform mode.
+- `Launch.bat -CustomLaunchPath "C:\Games\ForzaHorizon6.exe"`: Specifies a custom executable or shortcut path.
+- `Launch.bat -SkipXboxCheck`: Skips Stage 5 Xbox / Gaming Services detection (Stages 1–4 anti-cheat checks still run).
+- `Launch.bat -CheckOnly`: Runs a headless CLI scan and writes single-language output and logs without opening the GUI or launching the game (Exit codes: `0` clean, `2` blocking items found, `1` error).
+- `Launch.bat -NoPause`: Skips the final `Press any key...` pause in `Launch.bat` (useful for scripts and CI checks).
+- `Launch.bat -Lang Auto|zh-TW|en`: Defaults to `Auto` (follows Windows system display language); can be overridden explicitly via CLI.
 - `Launch.bat -KeepConsole`: Keeps the backing console window visible while the GUI is open.
 
 ---
@@ -103,75 +108,90 @@ Launch.bat
 ```text
 Forza-Preflight-Checker/
 │
-├── Check-Before-Forza.ps1   # Main bilingual checker script & dark-mode WPF GUI (UTF-8 BOM)
-├── Launch.bat               # Double-click Windows Batch launcher (UTF-8 without BOM, CRLF)
-├── README.md                # English documentation (this file)
-├── README_zh-TW.md          # Traditional Chinese documentation
-├── .gitignore               # Git ignore rules (excludes Logs/*.log, temp & OS files)
-└── Logs/                    # Log directory (tracked via .gitkeep; *.log files ignored)
+├── Check-Before-Forza.ps1              # Root CLI/GUI bootstrapper entrypoint (UTF-8 with BOM)
+├── Launch.bat                          # Double-click Windows Batch launcher (pure ASCII, CRLF)
+├── README.md                           # English documentation (this file)
+├── README_zh-TW.md                     # Traditional Chinese documentation
+├── .gitattributes                      # Enforces CRLF line endings for .ps1/.xaml/.bat
+├── .gitignore                          # Excludes Logs/*.log, user-settings.json, temp files
+├── src/
+│   ├── Config/
+│   │   ├── AppConfig.ps1               # Constants, URLs, 5-stage detection keywords & Xbox specs
+│   │   └── LocalizationStrings.ps1     # Centralized zh-TW / en dictionary & Select-Text / Get-Text
+│   ├── Core/
+│   │   ├── Logging.ps1                 # Daily/error logging & clipboard diagnostic summary formatter
+│   │   ├── PlatformLauncher.ps1        # Cached platform detection (Steam/Xbox/Custom) & launcher
+│   │   ├── ProcessManager.ps1          # Self-PID lineage, process termination & Explorer/Services actions
+│   │   ├── ScanEngine.ps1              # Modular 5-stage scan engine with per-stage progress reporting
+│   │   └── Settings.ps1                # user-settings.json persistence & validation
+│   └── UI/
+│       ├── Theme.ps1                   # DWM dark titlebar, brush cache, XAML loader & column auto-stretch
+│       ├── Dialogs.ps1                 # Modal AppDialog & async XboxRepairDialog
+│       ├── MainWindow.ps1              # MainWindow controller, async scan Runspace, filters & shortcuts
+│       └── Xaml/
+│           ├── SharedResources.xaml    # Unified dark palette, custom ScrollBar, CheckBox, ComboBox & Pills
+│           ├── AppDialog.xaml          # Dark confirmation/alert modal view
+│           ├── XboxRepairDialog.xaml   # Xbox 10-component diagnostics & repair view
+│           └── MainWindow.xaml         # Main window view with hero banner, 5-stage stepper & badge list
+├── tests/
+│   └── Test-PreflightChecker.ps1       # Automated encoding, i18n, XAML, unit & CLI/GUI smoke tests
+└── Logs/                               # Log directory (tracked via .gitkeep; *.log files ignored)
     └── .gitkeep
 ```
 
 ---
 
-## 8. PowerShell Execution Policy
+## 8. PowerShell Execution Policy & Self-Tests
 
-Windows default PowerShell execution policies (such as `Restricted`) often block running `.ps1` scripts directly.
-`Launch.bat` invokes PowerShell for a single session using:
+Windows default PowerShell execution policies often block running `.ps1` scripts directly. `Launch.bat` invokes PowerShell for a single session using:
 ```bat
 powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File "%PS_SCRIPT%" %*
 ```
-- `-ExecutionPolicy Bypass` applies **only to that single PowerShell process** and never permanently modifies Windows Registry or system-wide ExecutionPolicy settings.
-- `-NoProfile` prevents personal PowerShell profile scripts from interfering with checks.
-- `-Sta` guarantees Single-Threaded Apartment execution required by WPF dialogs.
+- `-ExecutionPolicy Bypass` applies only to that single PowerShell process and never modifies system-wide settings.
+- `-NoProfile` prevents personal profile scripts from interfering with scan results.
+- `-Sta` ensures Single-Threaded Apartment execution required by WPF dialogs.
+
+To run the automated verification suite:
+```bat
+powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-PreflightChecker.ps1
+```
 
 ---
 
 ## 9. Troubleshooting
 
-1. **A kernel driver (e.g., `dbk64`, `cedriver`) still appears after closing the app?**
-   - Kernel drivers cannot be unloaded by closing user-mode apps. Save your work and perform a full **Restart** (not Shutdown with Fast Startup).
-2. **Closing a flagged process fails with permission denied?**
-   - Some tray utilities (such as `WeMod`) run elevated. Exit them directly from the system tray icon or via Task Manager.
-3. **Scan stats warn that the running driver list could not be read?**
-   - WMI/CIM driver enumeration may be restricted under the current session; verify the WMI service or run elevated if needed.
-4. **Xbox environment warnings or Xbox Live sign-in / cloud save issues?**
-   - Click **Xbox Repair** to open the diagnostic center and run Microsoft's official tool (`https://aka.ms/GamingRepairTool`, support article: `https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`) to repair `GamingServices` and `XboxIdentityProvider`.
-   - Note: `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, and `GamingServicesNet` are normally `Manual` demand-start services (`Stopped` while idle is healthy); warnings only trigger if missing or `Disabled`.
-   - If you want to bypass Xbox checks, check **Skip Xbox Check** in the GUI or run `Launch.bat -SkipXboxCheck` (anti-cheat checks remain active; Xbox warnings also never hard-block manual launch).
-5. **Garbled Chinese characters in console output?**
-   - Ensure `Check-Before-Forza.ps1` stays **UTF-8 with BOM** and `Launch.bat` stays **UTF-8 without BOM** with CRLF line endings. `Launch.bat` temporarily sets code page `65001` and restores the previous code page upon exit.
+1. **A kernel driver (`dbk64`, `cedriver`) still appears after closing the app?**
+   - Kernel drivers cannot be unloaded by closing user-mode apps. Save your work and perform a full Windows **Restart**.
+2. **Playing on Xbox / Microsoft Store, Epic Games, Battle.net, or another launcher instead of Steam?**
+   - Select **Xbox / Microsoft Store** or **Custom shortcut or executable** in the **Platform** dropdown (and pick your `.exe`, `.lnk`, or `.url` shortcut via **Browse...**), or simply click **Close** after checks pass and launch the game from your preferred launcher.
+3. **Closing a flagged process fails with insufficient permissions?**
+   - Elevated tray utilities (such as `WeMod`) must be exited directly from the system tray icon or via Task Manager.
+4. **Console encoding or batch errors?**
+   - Keep all `.ps1` files encoded as **UTF-8 with BOM** (CRLF) and `Launch.bat` as **pure 7-bit ASCII** with CRLF line endings.
 
 ---
 
-## 10. Error Handling
+## 10. Error Handling & Logs
 
-- **Exit Code Specification**:
-  - `0`: Environment checks passed (or game launched via Steam URI).
-  - `1`: Fatal runtime error, invalid CLI argument, or missing `Check-Before-Forza.ps1`.
+- **Exit Codes**:
+  - `0`: Environment checks passed (or game launched after user confirmation).
+  - `1`: Runtime error, invalid CLI argument, or missing module / `Check-Before-Forza.ps1`.
   - `2`: Unresolved blocking risk item(s) or kernel driver(s) detected (launch blocked).
-- **Missing Script Guard**: If `Check-Before-Forza.ps1` is missing beside `Launch.bat`, the launcher displays a bilingual error with the expected path and exits with code `1`.
-- **Authenticode Signature Verification**: After downloading `GamingRepairTool.exe` from `https://aka.ms/GamingRepairTool`, the script verifies via `Get-AuthenticodeSignature` that the signature is `Valid` and signed by `Microsoft` before launching; otherwise the file is deleted and execution is aborted.
+- **Log Files** (stored in `Logs/` and excluded from Git):
+  - `Logs/Forza-Preflight_YYYY-MM-DD.log`: Daily single-language session logs.
+  - `Logs/Check-Before-Forza-Error.log`: Dedicated error and exception log.
+- **Automatic Log Cleanup**: On every start, daily logs older than 14 days are deleted, and the error log is trimmed to its newest half once it exceeds 1 MB (`LogRetentionDays` / `ErrorLogMaxBytes` in `src/Config/AppConfig.ps1`).
 
 ---
 
-## 11. Logs
+## 11. Safety
 
-All logs are stored inside the project-relative `Logs/` folder (`$PSScriptRoot\Logs`) and excluded from Git commits via `.gitignore`:
-- `Logs/Forza-Preflight_YYYY-MM-DD.log`: Daily bilingual session logs covering scan timestamps, statistics, Xbox check results, and user-initiated actions.
-- `Logs/Check-Before-Forza-Error.log`: Dedicated log for runtime errors and exceptions.
-
----
-
-## 12. Safety
-
-- **No Forced Elevation**: The script does not require administrator privileges (`#Requires -RunAsAdministrator` is not used).
-- **No Persistent System Changes**: Does not alter the Windows Registry, system-wide ExecutionPolicy, or install software silently.
-- **Explicit User Confirmation**: Terminating processes, launching the game via Steam, and downloading/running `https://aka.ms/GamingRepairTool` only happen on explicit user action (and `GamingRepairTool.exe` undergoes Microsoft Authenticode signature verification plus standard Windows UAC confirmation).
-- **Purely Local Read-Only Pre-Flight**: Does not hook, patch, or bypass any game or anti-cheat mechanism.
+- **No Forced Elevation & No Unattended Launch**: Never requests administrator privileges on startup and never launches the game, terminates processes, or downloads Microsoft's repair tool without explicit **OK** confirmation.
+- **Authenticode Signature Verification**: Verifies via `Get-AuthenticodeSignature` that `GamingRepairTool.exe` has a `Valid` Microsoft signature before execution; deletes the temporary file and aborts otherwise.
+- **Purely Local Read-Only Pre-Flight**: Does not modify the Windows Registry or interfere with any game or anti-cheat process.
 
 ---
 
-## 13. License
+## 12. License
 
 The software license for this project is pending confirmation by the project owner and will be specified here once finalized.

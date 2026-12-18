@@ -1,0 +1,292 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="940" Height="660" MinWidth="820" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#111217" Foreground="#F4F4F5"
+        FontFamily="Microsoft JhengHei UI, Segoe UI">
+    <Window.Resources>
+        <ResourceDictionary>
+            <!-- SHARED_RESOURCES -->
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Hero Status Banner -->
+        <Border x:Name="StatusBanner" Grid.Row="0" Background="#1B2230" BorderBrush="#334155" BorderThickness="1" CornerRadius="10" Padding="15,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="StatusIconBadge" Grid.Column="0" Width="40" Height="40" CornerRadius="10" Background="#273244" Margin="0,0,14,0" VerticalAlignment="Center">
+                        <Path x:Name="StatusIconPath" Width="20" Height="20" Stretch="Uniform" Fill="#F9FAFB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="TxtStatusTitle" Text="" FontSize="17" FontWeight="Bold" Foreground="#F9FAFB"/>
+                        <TextBlock x:Name="TxtStatusSub" Text="" FontSize="12.5" Foreground="#D1D5DB" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock x:Name="TxtScanMeta" Text="" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" Margin="0,0,0,6"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="BtnCopySummary" Style="{StaticResource SubtleGhostButton}" Margin="0,0,6,0"/>
+                            <Button x:Name="BtnOpenLogs" Style="{StaticResource SubtleGhostButton}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <ProgressBar x:Name="ScanProgressBar" Grid.Row="1" Style="{StaticResource SlimProgressBar}" Minimum="0" Maximum="5" Value="0" Margin="0,10,0,0" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: Five-Stage Live Stepper -->
+        <Grid x:Name="StageStepperGrid" Grid.Row="1" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="StageCard1" Grid.Column="0" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="7" Padding="9,7" Margin="0,0,6,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="DotStage1" Grid.Column="0" Width="8" Height="8" Fill="#64748B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="TxtStage1Name" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#E4E4E7" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtStage1State" Text="" FontSize="11" Foreground="#94A3B8" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="StageCard2" Grid.Column="1" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="7" Padding="9,7" Margin="0,0,6,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="DotStage2" Grid.Column="0" Width="8" Height="8" Fill="#64748B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="TxtStage2Name" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#E4E4E7" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtStage2State" Text="" FontSize="11" Foreground="#94A3B8" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="StageCard3" Grid.Column="2" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="7" Padding="9,7" Margin="0,0,6,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="DotStage3" Grid.Column="0" Width="8" Height="8" Fill="#64748B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="TxtStage3Name" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#E4E4E7" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtStage3State" Text="" FontSize="11" Foreground="#94A3B8" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="StageCard4" Grid.Column="3" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="7" Padding="9,7" Margin="0,0,6,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="DotStage4" Grid.Column="0" Width="8" Height="8" Fill="#64748B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="TxtStage4Name" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#E4E4E7" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtStage4State" Text="" FontSize="11" Foreground="#94A3B8" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border x:Name="StageCard5" Grid.Column="4" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="7" Padding="9,7">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="DotStage5" Grid.Column="0" Width="8" Height="8" Fill="#64748B" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="TxtStage5Name" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#E4E4E7" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtStage5State" Text="" FontSize="11" Foreground="#94A3B8" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Row 2: Xbox Status Bar -->
+        <Border x:Name="XboxBanner" Grid.Row="2" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="XboxDot" Width="8" Height="8" Fill="#71717A" VerticalAlignment="Center" Margin="2,0,9,0"/>
+                    <TextBlock x:Name="TxtXboxStatus" Text="" FontSize="12.5" Foreground="#E4E4E7" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="ChkSkipXbox" Content="" VerticalAlignment="Center" Margin="12,0,12,0"/>
+                    <Button x:Name="BtnXboxRepair" Content="" Padding="11,4" FontSize="12"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 3: Launch Platform Card -->
+        <Border Grid.Row="3" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,8,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="250"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="LblPlatform" Grid.Column="0" Text="" FontSize="12.5" Foreground="#E4E4E7" VerticalAlignment="Center" Margin="2,0,10,0"/>
+                <ComboBox x:Name="CmbPlatform" Grid.Column="1" Style="{StaticResource DarkComboBox}" VerticalAlignment="Center"/>
+                <Grid Grid.Column="2" Margin="12,0,8,0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Ellipse x:Name="PlatformDot" Grid.Column="0" Width="7" Height="7" Fill="#71717A" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="TxtPlatformHint" Grid.Column="1" Text="" FontSize="12" Foreground="#B4B8C5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+                <Button x:Name="BtnBrowseCustom" Grid.Column="3" Content="" Padding="11,4" FontSize="12" Visibility="Collapsed"/>
+            </Grid>
+        </Border>
+
+        <!-- Row 4: Filter Pills & Scan Stats -->
+        <Grid Grid.Row="4" Margin="2,10,2,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                <RadioButton x:Name="TabFilterAll" GroupName="IssueFilter" Style="{StaticResource FilterTabRadio}" IsChecked="True" Margin="0,0,6,0"/>
+                <RadioButton x:Name="TabFilterBlocking" GroupName="IssueFilter" Style="{StaticResource FilterTabRadio}" Margin="0,0,6,0"/>
+                <RadioButton x:Name="TabFilterXbox" GroupName="IssueFilter" Style="{StaticResource FilterTabRadio}"/>
+            </StackPanel>
+            <TextBlock x:Name="TxtScanStats" Grid.Column="1" Text="" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+
+        <!-- Row 5: Detected Issues ListView & Rich Overlays -->
+        <Border Grid.Row="5" Background="#171921" BorderBrush="#282B37" BorderThickness="1" CornerRadius="8" Padding="2">
+            <Grid>
+                <ListView x:Name="LstIssues" Background="Transparent" BorderThickness="0" Foreground="#F4F4F5" SelectionMode="Single">
+                    <ListView.ContextMenu>
+                        <ContextMenu x:Name="IssuesContextMenu" Style="{StaticResource DarkContextMenu}">
+                            <MenuItem x:Name="MnuPrimaryAction" Style="{StaticResource DarkMenuItem}"/>
+                            <MenuItem x:Name="MnuOpenLocation" Style="{StaticResource DarkMenuItem}"/>
+                            <MenuItem x:Name="MnuCopyDetail" Style="{StaticResource DarkMenuItem}"/>
+                        </ContextMenu>
+                    </ListView.ContextMenu>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Width="82">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border x:Name="SevBorder" CornerRadius="4" Padding="8,2" HorizontalAlignment="Left" Background="#27272A" BorderBrush="#3F3F46" BorderThickness="1">
+                                            <TextBlock x:Name="SevText" Text="{Binding Level}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F4F4F5"/>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding SeverityKey}" Value="Critical">
+                                                <Setter TargetName="SevBorder" Property="Background" Value="#3B0764"/>
+                                                <Setter TargetName="SevBorder" Property="BorderBrush" Value="#A855F7"/>
+                                                <Setter TargetName="SevText" Property="Foreground" Value="#E9D5FF"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SeverityKey}" Value="Blocked">
+                                                <Setter TargetName="SevBorder" Property="Background" Value="#450A0A"/>
+                                                <Setter TargetName="SevBorder" Property="BorderBrush" Value="#DC2626"/>
+                                                <Setter TargetName="SevText" Property="Foreground" Value="#FCA5A5"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding SeverityKey}" Value="Warning">
+                                                <Setter TargetName="SevBorder" Property="Background" Value="#422006"/>
+                                                <Setter TargetName="SevBorder" Property="BorderBrush" Value="#D97706"/>
+                                                <Setter TargetName="SevText" Property="Foreground" Value="#FCD34D"/>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Width="145" DisplayMemberBinding="{Binding TypeLabel}"/>
+                            <GridViewColumn Width="220" DisplayMemberBinding="{Binding TargetName}"/>
+                            <GridViewColumn Width="420">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Detail}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis" Foreground="#E4E4E7"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+
+                <!-- Scanning Overlay -->
+                <StackPanel x:Name="PnlScanningState" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Visible">
+                    <Border Width="44" Height="44" CornerRadius="22" Background="#17253B" BorderBrush="#0284C7" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,10">
+                        <Path Width="20" Height="20" Stretch="Uniform" Fill="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Data="M12,2A10,10 0 1,0 22,12H20A8,8 0 1,1 12,4V2Z"/>
+                    </Border>
+                    <TextBlock x:Name="TxtScanningTitle" Text="" FontSize="13.5" FontWeight="SemiBold" Foreground="#E2E8F0" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtScanningSub" Text="" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Empty / Clean Overlay -->
+                <StackPanel x:Name="PnlEmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed">
+                    <Border x:Name="EmptyIconBadge" Width="44" Height="44" CornerRadius="22" Background="#082F1A" BorderBrush="#15803D" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,10">
+                        <Path x:Name="EmptyIconPath" Width="20" Height="20" Stretch="Uniform" Fill="#4ADE80" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Data="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"/>
+                    </Border>
+                    <TextBlock x:Name="TxtEmptyState" Text="" FontSize="13.5" FontWeight="SemiBold" Foreground="#E4E4E7" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="TxtEmptySub" Text="" FontSize="12" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 6: Hint / Toast Feedback -->
+        <TextBlock x:Name="TxtHint" Grid.Row="6" Text="" FontSize="11.5" Foreground="#94A3B8" Margin="2,9,2,10" TextWrapping="Wrap"/>
+
+        <!-- Row 7: Footer Actions -->
+        <Grid Grid.Row="7">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="BtnCloseSelected" Grid.Column="0" Style="{StaticResource DangerButton}" Margin="0,0,8,0" IsEnabled="False"/>
+            <Button x:Name="BtnCloseAll" Grid.Column="1" Style="{StaticResource DangerButton}" Margin="0,0,8,0" IsEnabled="False"/>
+
+            <Button x:Name="BtnRescan" Grid.Column="3" Margin="0,0,8,0"/>
+            <Button x:Name="BtnLaunch" Grid.Column="4" Style="{StaticResource PrimaryLaunchButton}" IsEnabled="False"/>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,16 +1,14 @@
 # ==============================================================================
-# [中文] Forza-Preflight-Checker Git 忽略規則
-# [EN]   Git ignore rules for Forza-Preflight-Checker
+# Git ignore rules for Forza-Preflight-Checker
 # ==============================================================================
 
-# [中文] 執行與錯誤記錄檔（保留 Logs 目錄結構但忽略所有 .log 檔案）
-# [EN]   Runtime & error logs (keep Logs/ directory via .gitkeep, ignore *.log)
+# Runtime logs and local user preferences
 Logs/*
 !Logs/.gitkeep
 *.log
+user-settings.json
 
-# [中文] 下載的官方修復工具執行檔與暫存測試檔案
-# [EN]   Downloaded repair tool binary & temporary test artifacts
+# Downloaded repair tool binary and temporary test artifacts
 GamingRepairTool.exe
 _test_temp/
 *.tmp
@@ -18,8 +16,7 @@ _test_temp/
 *.bak
 *.orig
 
-# [中文] Windows 作業系統產生的中繼與捷徑檔案
-# [EN]   Windows OS metadata and shortcut files
+# Windows OS metadata and shortcut files
 Thumbs.db
 Thumbs.db:encryptable
 ehthumbs.db
@@ -28,8 +25,7 @@ ehthumbs_vista.db
 $RECYCLE.BIN/
 *.lnk
 
-# [中文] 編輯器 / IDE 設定與系統暫存檔
-# [EN]   Editor / IDE directories and local settings
+# Editor and IDE directories
 .vscode/
 .idea/
 *.suo

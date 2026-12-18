@@ -1,100 +1,105 @@
 # Forza 啟動前環境與 Xbox 檢查工具
 
-[English](README.md) | 繁體中文
+[英文版說明文件](README.md) | 繁體中文
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(64--bit)-0078D6?logo=windows&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(64--bit)-0078D6?logo=windows&logoColor=white)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-WPF%20Dark%20Mode-18181B)
 
-本專案為中英雙語（繁體中文 / English）Windows 獨立執行工具，用於在透過 Steam 啟動 **Forza Horizon 6**（`steam://rungameid/2483190`）前，執行本機防作弊相容性清潔檢查與 **Xbox / Gaming Services 環境檢測**，並整合微軟官方修復工具連結（`https://aka.ms/GamingRepairTool`）。
+本專案為可獨立執行的 Windows 啟動前環境檢查工具，用於在啟動 **Forza Horizon 6** 前執行本機防作弊相容性清潔檢查與 **Xbox 遊戲服務環境診斷**，支援多種遊戲啟動平台（Steam、Xbox / Microsoft Store，以及其他平台的自訂遊戲執行檔或捷徑），並整合微軟官方修復工具連結（`https://aka.ms/GamingRepairTool`）。
 
 ---
 
 ## 1. 專案介紹
 
-`Forza-Preflight-Checker` 將原本單一的 PowerShell 檢查腳本整理為完整且可獨立移植的 Windows 專案，提供雙擊即可啟動的 Batch 啟動器（`Launch.bat`）、深色模式 WPF 互動介面、命令列快速檢測模式（`-CheckOnly`）、每日執行與錯誤記錄（`Logs/`），以及完整的 Xbox Live 與 Gaming Services 健康度檢測功能。
+`Forza-Preflight-Checker` 採用模組化架構設計，提供雙擊即可執行的批次啟動器（`Launch.bat`）、具備非同步掃描與五階段即時進度的深色模式視窗介面、純命令列檢測模式（`-CheckOnly`）、每日執行與錯誤記錄（`Logs/`），以及完整的 Xbox Live 與遊戲服務健康度診斷功能。
 
 本工具僅進行合法的本機環境防呆與唯讀相容性檢查，協助玩家避免因背景殘留工具、核心驅動、外部模組或 Xbox 服務異常而導致遊戲無法啟動、閃退、無法登入或連線風險。
 
 ---
 
-## 2. 功能介紹
+## 2. 功能特色
 
 1. **五階段系統與 Xbox 環境掃描**：
-   - **階段一 — 核心驅動殘留檢查**：掃描執行中的 Windows 核心驅動（`Win32_SystemDriver`），偵測 `dbk64`、`dbk32`、`cedriver`、`cheatengine` 等必須重新開機才能卸載的驅動殘留。
-   - **階段二 — 程序與模組宿主遊戲檢查**：掃描執行中程序（程序名稱、執行檔路徑、命令列與視窗標題），偵測修改器／除錯器／自動化工具（共 22 組關鍵字：`cheatengine`、`cheat engine`、`wemod`、`cptntrainer`、`trainer`、`injector`、`modmenu`、`fling`、`plitch`、`aurora`、`x64dbg`、`x32dbg`、`processhacker`、`systeminformer`、`reclass`、`artmoney`、`frostymodmanager`、`openiv`、`savegarage`、`rampage`、`vgamepad`、`autohotkey`），以及可能掛載外部模組的宿主遊戲（`gta5`、`gta6`、`playgtav`、`rdr2`、`reddeadredemption2`、`needforspeedunbound`、`needforspeedheat`）。
-   - **階段三 — 已載入模組檢查**：檢查程序內部載入的 `.asi` 模組、非 Windows 系統目錄（`$env:SystemRoot`）下的代理 `dinput8.dll`，以及特定模組 DLL（`kerosene`、`menyoo`、`vicehook`、`scripthook`、`cptntrainer`、`rampage`）。
+   - **階段一 — 核心驅動殘留檢查**：掃描執行中的核心驅動（`Win32_SystemDriver`），偵測 `dbk64`、`dbk32`、`cedriver`、`cheatengine` 等必須重新開機才能卸載的驅動殘留。
+   - **階段二 — 程序與模組宿主遊戲檢查**：掃描執行中程序（程序名稱、執行檔路徑、命令列與視窗標題），偵測修改器、除錯器與自動化工具（共 22 組關鍵字：`cheatengine`、`cheat engine`、`wemod`、`cptntrainer`、`trainer`、`injector`、`modmenu`、`fling`、`plitch`、`aurora`、`x64dbg`、`x32dbg`、`processhacker`、`systeminformer`、`reclass`、`artmoney`、`frostymodmanager`、`openiv`、`savegarage`、`rampage`、`vgamepad`、`autohotkey`），以及可能掛載外部模組的宿主遊戲（`gta5`、`gta6`、`playgtav`、`rdr2`、`reddeadredemption2`、`needforspeedunbound`、`needforspeedheat`）。
+   - **階段三 — 已載入模組檢查**：檢查程序內部載入的 `.asi` 模組、非系統目錄（`$env:SystemRoot`）下的代理 `dinput8.dll`，以及特定模組 DLL（`kerosene`、`menyoo`、`vicehook`、`scripthook`、`cptntrainer`、`rampage`）。
    - **階段四 — 背景服務檢查**：掃描執行中的背景服務（`Win32_Service`），比對風險關鍵字（`wemod`、`cheat`、`trainer`、`plitch`、`aurora`、`dbk`）。
    - **階段五 — Xbox 環境檢測與官方修復整合（支援略過）**：
-     - 檢查 5 項關鍵 Windows 服務：`GamingServices`、`GamingServicesNet`、`XblAuthManager`、`XblGameSave`、`XboxNetApiSvc`（正確區分「手動按需啟動且目前閒置」與「被停用／遺失」狀態，避免誤報）。
-     - 檢查 5 項 Appx/UWP 元件：`Microsoft.GamingServices`、`Microsoft.XboxIdentityProvider`、`Microsoft.Xbox.TCUI`（必要元件），以及 `Microsoft.GamingApp`、`Microsoft.XboxGamingOverlay`（選用元件）。
-     - 整合微軟官方 **Gaming Services Repair Tool（`https://aka.ms/GamingRepairTool`）** 修復視窗與官方說明連結（`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`）。
-     - **支援略過 Xbox 檢測**：可在介面勾選「略過 Xbox 檢測 / Skip Xbox Check」、在修復視窗點擊「略過檢測 / Skip Check」，或使用命令列參數 `-SkipXboxCheck`（略過後仍會完整執行前四階段防作弊檢查）。
-2. **WPF 深色互動介面與風險處置**：
-   - 支援「關閉選取項目」、「一鍵關閉風險程序」（先嘗試正常關閉視窗，逾時後強制結束）與「重新掃描」。
-   - 環境與 Xbox 皆正常（或防作弊檢查通過且已選擇略過 Xbox 檢測）時，預設自動倒數 3 秒透過 Steam 啟動遊戲（可隨時取消或勾選停用自動倒數）。
-   - 支援 Windows 11 原生深色標題列。
-3. **Xbox 檢測與修復中心對話視窗**：
-   - 顯示 10 項 Xbox 元件的即時狀態表，並提供使用者主動觸發的修復與略過選項：下載並驗證 Microsoft 數位簽章後執行 `GamingRepairTool.exe`、於瀏覽器開啟 `https://aka.ms/GamingRepairTool`、開啟本機 Xbox App（`xbox://`），或點擊「略過檢測 / Skip Check」。
-4. **自動記錄與腳本自身排除**：
-   - 自動排除自身與上兩層父程序 PID，避免因專案路徑或命令列參數造成誤報。
-   - 完整保留 `[中文]` / `[EN]` 雙語記錄至 `Logs/` 資料夾。
+     - 檢查 5 項關鍵系統服務：`GamingServices`、`GamingServicesNet`、`XblAuthManager`、`XblGameSave`、`XboxNetApiSvc`（正確區分「手動按需啟動且目前閒置」與「被停用或遺失」狀態，避免誤報）。
+     - 檢查 5 項應用程式套件：`Microsoft.GamingServices`、`Microsoft.XboxIdentityProvider`、`Microsoft.Xbox.TCUI`（必要元件），以及 `Microsoft.GamingApp`、`Microsoft.XboxGamingOverlay`（選用元件）。
+     - 整合微軟官方修復工具（`https://aka.ms/GamingRepairTool`）與官方說明頁面（`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`）。
+     - 可在介面勾選「略過檢測」、於診斷視窗點選「略過檢測」，或使用命令列參數 `-SkipXboxCheck`（略過後仍完整執行前四階段防作弊檢查）。
+2. **現代化深色介面與流暢互動體驗**：
+   - **非同步背景掃描與五階段即時狀態列**：掃描於背景執行緒運作，搭配頂部細進度條與五階段狀態卡片（驅動／程序／模組／服務／Xbox），介面全程不卡頓。
+   - **彩色風險徽章與分類篩選標籤**：清單以視覺徽章標示嚴重程度（嚴重／阻擋／警告），並提供「全部」、「阻擋與驅動」、「Xbox 環境」即時篩選標籤。
+   - **情境式按鈕、右鍵選單與鍵盤快速鍵**：依選取項目自動切換處置動作（關閉選取程序／開啟服務管理／開啟 Xbox 修復／檢視重開機說明），支援雙擊與右鍵選單（含「開啟檔案位置」與「複製項目資訊」），並支援 `F5` 重新掃描、`Delete` 關閉程序與 `Ctrl+C` 複製項目。
+   - **一鍵複製診斷報告與開啟記錄**：點擊「複製報告」可將完整診斷摘要複製至剪貼簿，點擊「記錄資料夾」可直接開啟 `Logs/` 目錄。
+3. **依系統語言自動切換單一語系（不混寫中英文）**：
+   - 啟動時自動讀取 Windows 系統顯示語言設定，中文系統全程以純繁體中文顯示，非中文系統全程以純英文顯示。
+   - 包含主視窗、深色確認對話框、主控台訊息與記錄檔在內，皆嚴格維持單一語言，不會出現中英文並列或跨語系按鈕。
+4. **禁止自動倒數啟動（必須手動點擊並按「確定」）**：
+   - 掃描完成後**絕不會自動倒數啟動遊戲**。
+   - 您可以在確認環境乾淨後直接點選「關閉視窗」自行從慣用平台開啟遊戲；或點選「啟動遊戲」並於彈出的深色確認視窗按下 **「確定」** 後才會啟動遊戲。
+5. **支援多平台遊戲啟動**：
+   - **自動偵測已安裝平台**：自動檢查本機是否已安裝 Microsoft Store / Xbox 版遊戲套件、Steam 版遊戲清單或已儲存的自訂路徑。
+   - **Steam**：透過 `steam://rungameid/2483190` 啟動（啟動前會先確認本機已安裝 Steam 客戶端）。
+   - **Xbox / Microsoft Store**：自動偵測本機商店版遊戲套件並直接啟動；若未直接偵測到套件，可開啟 Xbox 應用程式供您啟動遊戲。
+   - **自訂捷徑或執行檔（其他平台）**：可點選「選擇檔案...」指定任何平台的遊戲 `.exe` 執行檔、桌面 `.lnk` 捷徑或 `.url` 啟動器捷徑（選擇後會自動記憶於本機 `user-settings.json`）。
 
 ---
 
 ## 3. 系統需求
 
 - **作業系統**：Windows 10 或 Windows 11（64 位元）
-- **PowerShell**：Windows PowerShell 5.1（Windows 內建）
-- **.NET Framework / WPF**：Windows 內建 `PresentationFramework`、`PresentationCore`、`WindowsBase`、`System.Windows.Forms`
-- **遊戲平台**：已安裝 Steam 客戶端及 Forza Horizon 6（Steam App ID：`2483190`）
-- **網路連線（選用）**：僅在您手動點擊下載或開啟 `https://aka.ms/GamingRepairTool` 時需要
-- **無需第三方模組**：不依賴任何外部 PowerShell Gallery 套件
+- **PowerShell**：Windows PowerShell 5.1（系統內建）
+- **圖形介面元件**：Windows 內建 .NET Framework WPF 元件
+- **遊戲平台**：支援 Steam、Xbox / Microsoft Store，或任意平台的遊戲執行檔與桌面捷徑
+- **網路連線（選用）**：僅在您手動點擊下載或開啟微軟官方修復工具時需要
 
 ---
 
 ## 4. 安裝方式
 
 本專案為免安裝可攜式設計：
-1. 將整個 `Forza-Preflight-Checker` 資料夾放置於本機磁碟任一位置（支援包含空格或括號的資料夾路徑，例如 `D:\MyProject_Coding\Forza-Preflight-Checker\`）。
-2. 請確認 `Launch.bat` 與 `Check-Before-Forza.ps1` 位於同一層目錄內。
+1. 將整個 `Forza-Preflight-Checker` 資料夾放置於本機磁碟任一位置（支援包含空格或括號的路徑）。
+2. 請確認 `Launch.bat`、`Check-Before-Forza.ps1` 與 `src/` 資料夾位於同一個目錄內。
 3. 不會修改系統登錄檔、不會安裝背景常駐服務，也不會更動全域 PowerShell 設定。
 
 ---
 
 ## 5. 快速開始
 
-1. 開啟專案資料夾 `D:\MyProject_Coding\Forza-Preflight-Checker\`。
-2. 直接雙擊 **`Launch.bat`**。
-3. 工具會自動開啟深色檢查視窗並執行五階段掃描：
-   - **全部綠燈**：預設倒數 3 秒後自動透過 Steam 啟動 Forza Horizon 6。
-   - **偵測到風險項目**：鎖定啟動按鈕，可依提示關閉風險程序或重新開機後再按「重新掃描」。
-   - **偵測到 Xbox 環境異常**：暫停自動啟動並顯示琥珀色提示，可點擊 **「Xbox 檢測與修復 / Xbox Repair」** 進行修復、勾選 **「略過 Xbox 檢測 / Skip Xbox Check」** 略過該項檢測，或直接手動點擊啟動遊戲（Xbox 警告不會硬性鎖定手動啟動）。
+1. 開啟專案資料夾並直接雙擊 **`Launch.bat`**。
+2. 視窗開啟後會立即於背景執行五階段環境掃描：
+   - **全部檢查通過**：顯示綠色通過橫幅，不會自動開啟遊戲。您可確認「啟動平台」後點擊「啟動遊戲」再按「確定」，或直接點擊「關閉視窗」自行開啟遊戲。
+   - **偵測到阻擋風險**：鎖定啟動按鈕，請依提示關閉風險程序或重新開機後點擊「重新掃描」（或按 `F5`）。
+   - **偵測到 Xbox 環境異常**：顯示琥珀色提示，可點擊「Xbox 診斷與修復」排解、勾選「略過檢測」，或手動點擊「啟動遊戲」後按「確定」啟動。
 
 ---
 
 ## 6. 使用方法
 
-### 互動介面模式（預設）
+### 視窗互動模式（預設）
 直接雙擊 `Launch.bat` 或於終端機執行：
 ```bat
 Launch.bat
 ```
-- **取消自動啟動 / 停用倒數**：可點擊右上角「取消自動啟動」，或取消勾選「環境乾淨時自動倒數啟動」。
-- **處理清單項目**：選取單筆項目後點擊「關閉選取項目」，或點擊「一鍵關閉風險程序」。
-- **略過 Xbox 檢測**：若不希望每次啟動時掃描 Xbox / Gaming Services，可勾選畫面中的「略過 Xbox 檢測 / Skip Xbox Check」（不會略過任何防作弊檢查）。
-- **Xbox 檢測與修復**：點擊「Xbox 檢測與修復」開啟診斷視窗，可檢視 10 項服務與 Appx 元件狀態，並選擇：
-  1. **下載並執行修復工具**：從 `https://aka.ms/GamingRepairTool` 下載 `GamingRepairTool.exe` 至系統暫存目錄，**驗證 Microsoft 數位簽章有效後**才啟動（執行時 Windows 會跳出 UAC 權限確認）。
-  2. **開啟官網連結**：於預設瀏覽器開啟 `https://aka.ms/GamingRepairTool`（另可參考微軟支援頁面 `https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`）。
-  3. **開啟 Xbox App**：若已安裝 `Microsoft.GamingApp`，直接開啟 Xbox 應用程式並顯示內建修復工具操作步驟。
-  4. **略過檢測**：直接設定略過 Xbox 自動檢測並關閉診斷視窗（日後隨時可取消勾選恢復）。
+- **選擇啟動平台**：於「啟動平台」下拉選單選擇「自動偵測已安裝平台」、「Steam」、「Xbox / Microsoft Store」或「自訂捷徑或執行檔（其他平台）」。若選擇自訂平台，請點擊右側「選擇檔案...」挑選 `.exe`、`.lnk` 或 `.url` 檔案（設定會自動儲存於本機 `user-settings.json`）。
+- **確認啟動遊戲**：點擊右下角「啟動遊戲」，檢視確認視窗中的平台與目標，按下「確定」才會啟動；按下「取消」則不啟動。
+- **僅檢查不啟動**：檢查通過後直接點擊「關閉視窗」即可離開工具（視窗模式正常結束時會直接關閉，不會多出按鍵暫停畫面）。
+- **處理風險程序**：選取單筆項目（或雙擊／右鍵）點擊情境動作按鈕（「關閉選取程序」、「開啟服務管理」、「開啟 Xbox 修復」或「檢視重開機說明」），或點擊「一鍵關閉風險」（每次皆會先彈出確認視窗）。
+- **Xbox 診斷與修復**：點擊「Xbox 診斷與修復」檢視 10 項元件狀態，並可非同步下載並驗證 Microsoft 數位簽章後執行官方修復工具、開啟官方網頁、開啟 Xbox 應用程式或略過檢測。
 
 ### 命令列參數（進階用法）
-`Launch.bat` 會將所有額外參數轉傳給 `Check-Before-Forza.ps1`：
-- `Launch.bat -SkipXboxCheck`：開啟 GUI 並預設略過階段五 Xbox / Gaming Services 檢測（前四階段防作弊檢查仍完整執行）。
-- `Launch.bat -CheckOnly`：僅於主控台執行掃描並輸出雙語結果與記錄檔，不開啟 GUI、不啟動遊戲（結束代碼：`0` 代表環境乾淨、`2` 代表有阻擋風險、`1` 代表錯誤）。可搭配 `-SkipXboxCheck` 使用（`Launch.bat -CheckOnly -SkipXboxCheck`）。
-- `Launch.bat -NoAutoLaunch`：開啟 GUI 但預設不勾選自動倒數啟動。
-- `Launch.bat -KeepConsole`：開啟 GUI 時保留背後的主控台視窗不隱藏。
+`Launch.bat` 會將所有參數轉傳給 `Check-Before-Forza.ps1`：
+- `Launch.bat -Platform Auto|Steam|Xbox|Custom`：指定預設啟動平台模式。
+- `Launch.bat -CustomLaunchPath "C:\Games\ForzaHorizon6.exe"`：指定自訂遊戲執行檔或捷徑路徑。
+- `Launch.bat -SkipXboxCheck`：略過階段五 Xbox 環境檢測（前四階段防作弊檢查仍完整執行）。
+- `Launch.bat -CheckOnly`：僅於主控台執行掃描並輸出結果與記錄檔，不開啟視窗、不啟動遊戲（結束代碼：`0` 代表環境乾淨、`2` 代表有阻擋風險、`1` 代表執行錯誤）。
+- `Launch.bat -NoPause`：略過 `Launch.bat` 結束時的「請按任意鍵繼續」暫停提示（適合自動化腳本呼叫）。
+- `Launch.bat -Lang Auto|zh-TW|en`：預設為 `Auto`（依系統顯示語言自動切換），亦可手動指定語系。
+- `Launch.bat -KeepConsole`：開啟視窗時保留背後的主控台視窗不隱藏。
 
 ---
 
@@ -103,75 +108,90 @@ Launch.bat
 ```text
 Forza-Preflight-Checker/
 │
-├── Check-Before-Forza.ps1   # 主程式：雙語環境與 Xbox 檢查腳本及 WPF 深色介面 (UTF-8 BOM)
-├── Launch.bat               # Windows Batch 雙擊啟動器 (UTF-8 無 BOM，CRLF)
-├── README.md                # 英文說明文件 (English)
-├── README_zh-TW.md          # 繁體中文說明文件（本文件）
-├── .gitignore               # Git 忽略規則（排除 Logs/*.log、暫存與系統檔案）
-└── Logs/                    # 執行與錯誤記錄檔目錄（透過 .gitkeep 保留目錄、忽略 *.log）
+├── Check-Before-Forza.ps1              # 主程式進入點（CLI/GUI 啟動器，UTF-8 含 BOM）
+├── Launch.bat                          # Windows 批次雙擊啟動器（純 ASCII，CRLF）
+├── README.md                           # 英文版說明文件
+├── README_zh-TW.md                     # 繁體中文說明文件（本文件）
+├── .gitattributes                      # 固定 .ps1/.xaml/.bat 使用 CRLF 換行
+├── .gitignore                          # Git 忽略規則（排除 Logs/*.log、user-settings.json 與暫存檔）
+├── src/
+│   ├── Config/
+│   │   ├── AppConfig.ps1               # 常數、官方網址、五階段偵測關鍵字與 Xbox 規格
+│   │   └── LocalizationStrings.ps1     # 集中管理繁中 / 英文單語字典與文字查詢函式
+│   ├── Core/
+│   │   ├── Logging.ps1                 # 每日／錯誤記錄寫入與剪貼簿診斷報告格式化
+│   │   ├── PlatformLauncher.ps1        # 平台偵測快取（Steam/Xbox/自訂）與遊戲啟動執行器
+│   │   ├── ProcessManager.ps1          # 自身程序家族排除、結束程序、開啟檔案位置與服務管理
+│   │   ├── ScanEngine.ps1              # 模組化五階段掃描引擎與階段進度回報
+│   │   └── Settings.ps1                # user-settings.json 讀寫與驗證
+│   └── UI/
+│       ├── Theme.ps1                   # DWM 深色標題列、筆刷快取、XAML 載入器與欄位自動延伸
+│       ├── Dialogs.ps1                 # 深色確認對話框與非同步 Xbox 修復診斷視窗
+│       ├── MainWindow.ps1              # 主視窗控制器（非同步背景掃描、篩選、快速鍵）
+│       └── Xaml/
+│           ├── SharedResources.xaml    # 深色主題樣式表（自訂捲軸、核取方塊、下拉選單與標籤）
+│           ├── AppDialog.xaml          # 深色提示與確認對話框版面
+│           ├── XboxRepairDialog.xaml   # Xbox 十項元件診斷與修復視窗版面
+│           └── MainWindow.xaml         # 主視窗版面（狀態橫幅、五階段進度卡、徽章清單）
+├── tests/
+│   └── Test-PreflightChecker.ps1       # 自動化驗證測試套件（編碼、語系、XAML、單元與整合測試）
+└── Logs/                               # 執行與錯誤記錄檔目錄
     └── .gitkeep
 ```
 
 ---
 
-## 8. PowerShell 執行原則
+## 8. PowerShell 執行原則與自我測試
 
-Windows 預設的 PowerShell 執行原則（例如 `Restricted`）常會阻止直接執行 `.ps1` 腳本。
-`Launch.bat` 採用以下安全參數啟動單次工作階段：
+Windows 預設的 PowerShell 執行原則常會阻止直接執行 `.ps1` 腳本。`Launch.bat` 透過以下單次工作階段參數啟動：
 ```bat
 powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File "%PS_SCRIPT%" %*
 ```
-- `-ExecutionPolicy Bypass` **僅對該次 PowerShell 行程生效**，不會永久修改 Windows 登錄檔或系統的 ExecutionPolicy 設定。
-- `-NoProfile` 可避免使用者本機的 PowerShell Profile 腳本影響檢查結果或造成誤報。
-- `-Sta` 確保 WPF 視窗執行於單一執行緒 Apartment（Single-Threaded Apartment）模式。
+- `-ExecutionPolicy Bypass` 僅對該次 PowerShell 行程生效，不會永久變更系統設定。
+- `-NoProfile` 可避免個人設定檔干擾檢查結果。
+- `-Sta` 確保圖形對話視窗穩定運作。
+
+執行自動化自我驗證測試套件：
+```bat
+powershell.exe -Sta -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-PreflightChecker.ps1
+```
 
 ---
 
 ## 9. 常見問題
 
-1. **偵測到核心驅動殘留（如 `dbk64`、`cedriver`），關閉程式後重新掃描仍然顯示？**
-   - 核心驅動無法透過一般結束程序卸載，請儲存所有工作並**完整重新開機**（Windows 10/11 若開啟「快速啟動」，建議在開始功能表點選「重新啟動」而非關機再開機）。
-2. **點選「關閉選取項目」或「一鍵關閉」失敗？**
-   - 部分系統匣或以系統管理員身分執行的工具（如 `WeMod`）權限高於一般使用者。請於右下角系統匣完整結束，或使用工作管理員結束該程序。
-3. **掃描統計顯示「警告：無法讀取驅動清單」？**
-   - 通常代表本機 WMI/CIM 查詢受限或權限不足，請確認 WMI 服務正常或視需要以系統管理員身分測試。
-4. **Xbox 環境顯示異常或 Forza 無法登入 Xbox Live／雲端存檔失敗？**
-   - 請點擊畫面中的 **「Xbox 檢測與修復 / Xbox Repair」**，使用官方工具 `https://aka.ms/GamingRepairTool` 修復 `GamingServices` 與 `XboxIdentityProvider`（說明文件：`https://support.xbox.com/help/games-apps/troubleshooting/gaming-services-repair-tool`）。
-   - 注意：`XblAuthManager`、`XblGameSave`、`XboxNetApiSvc` 與 `GamingServicesNet` 預設為「手動啟動」，閒置時為 `Stopped` 屬正常現象，本工具僅於服務遺失或被停用（`Disabled`）時才發出警告。
-   - 若您確定不需要此項檢測，可勾選 **「略過 Xbox 檢測 / Skip Xbox Check」** 或使用 `Launch.bat -SkipXboxCheck` 略過階段五檢測（仍不會略過防作弊檢查）；此外 Xbox 警告原本即不會鎖定手動啟動遊戲。
-5. **主控台或記錄檔顯示中文異常？**
-   - `Check-Before-Forza.ps1` 必須維持 **UTF-8 (含 BOM)** 編碼，而 `Launch.bat` 必須維持 **UTF-8 (無 BOM)** 與 CRLF 換行。`Launch.bat` 啟動時會自動切換至 UTF-8（`chcp 65001`）並於結束時還原原始字碼頁。
+1. **偵測到核心驅動殘留（如 `dbk64`、`cedriver`），關閉程式後重新掃描仍然存在？**
+   - 核心驅動無法透過一般結束程序卸載，請儲存工作後選擇開始功能表的「重新啟動」完整重開機。
+2. **遊戲不是在 Steam 購買的，要如何啟動？**
+   - 請在視窗中的「啟動平台」選單切換為「Xbox / Microsoft Store」，或選擇「自訂捷徑或執行檔（其他平台）」並點擊「選擇檔案...」指定桌面捷徑（`.lnk` / `.url`）或遊戲主程式（`.exe`）；亦可在檢查通過後直接按「關閉視窗」，自行從您的遊戲平台啟動。
+3. **點選「關閉選取程序」或「一鍵關閉風險」失敗？**
+   - 部分以系統管理員身分執行的常駐工具（例如 `WeMod`）權限較高，請從右下角系統匣或工作管理員手動結束。
+4. **主控台出現亂碼或批次檔錯誤？**
+   - 請確保所有 `.ps1` 檔案維持 **UTF-8（含 BOM）** 與 CRLF 編碼，`Launch.bat` 維持 **純 ASCII** 與 CRLF 換行以避免 `cmd.exe` 字碼頁切換位移錯誤。
 
 ---
 
-## 10. 錯誤處理
+## 10. 錯誤處理與記錄檔
 
-- **Exit Code（結束代碼）規範**：
-  - `0`：環境檢查通過（或透過 Steam 成功啟動遊戲）。
-  - `1`：發生致命錯誤、參數錯誤，或找不到 `Check-Before-Forza.ps1`。
-  - `2`：偵測到未排除的風險項目或核心驅動殘留（已阻擋啟動）。
-- **找不到腳本防護**：若 `Launch.bat` 同目錄下缺少 `Check-Before-Forza.ps1`，將顯示明確的中英雙語錯誤路徑並回傳結束代碼 `1`。
-- **官方工具數位簽章驗證**：從 `https://aka.ms/GamingRepairTool` 下載 `GamingRepairTool.exe` 後，腳本會透過 `Get-AuthenticodeSignature` 驗證其簽章狀態為 `Valid` 且簽發者包含 `Microsoft`，若驗證失敗會立即刪除暫存檔並拒絕執行。
-
----
-
-## 11. 執行記錄
-
-所有記錄檔案皆儲存於專案目錄下的 `Logs\` 資料夾（採相對路徑 `$PSScriptRoot\Logs`），且 `.log` 檔案已透過 `.gitignore` 排除版本控制：
-- `Logs/Forza-Preflight_YYYY-MM-DD.log`：每日雙語執行記錄，包含掃描時間、統計數據、Xbox 環境結果與使用者觸發的操作。
-- `Logs/Check-Before-Forza-Error.log`：錯誤與例外狀況專用記錄檔。
+- **結束代碼規範**：
+  - `0`：環境檢查通過（或使用者已確認啟動遊戲）。
+  - `1`：發生執行錯誤、參數無效，或找不到模組／`Check-Before-Forza.ps1`。
+  - `2`：偵測到未排除的阻擋風險或核心驅動殘留（已鎖定啟動）。
+- **記錄檔位置**（儲存於 `Logs/` 資料夾並已排除於版本控制外）：
+  - `Logs/Forza-Preflight_YYYY-MM-DD.log`：每日單一語系執行記錄。
+  - `Logs/Check-Before-Forza-Error.log`：錯誤與例外專用記錄檔。
+- **記錄檔自動清理**：每次啟動時會刪除超過 14 天的每日記錄檔，且錯誤記錄檔超過 1 MB 時會保留較新的一半內容（可於 `src/Config/AppConfig.ps1` 調整 `LogRetentionDays` / `ErrorLogMaxBytes`）。
 
 ---
 
-## 12. 安全性說明
+## 11. 安全性說明
 
-- **不自動提權**：本腳本不強制要求系統管理員權限（未設定 `#Requires -RunAsAdministrator`）。
-- **不永久修改系統**：不修改登錄檔、不變更系統 ExecutionPolicy、不安裝未經授權之軟體。
-- **使用者明確確認**：結束程序、透過 Steam 啟動遊戲，以及下載／執行 `https://aka.ms/GamingRepairTool` 皆需經由使用者明確點擊與確認（下載工具執行前亦經 Microsoft 數位簽章驗證並由 Windows UAC 把關）。
-- **不繞過任何防護機制**：本工具為遊戲啟動前的本機自我健康檢查，不修改遊戲記憶體或任何反作弊機制。
+- **不自動提權、不自動啟動遊戲**：不強制要求系統管理員權限，且所有關閉程序、啟動遊戲與下載官方修復工具的動作皆須經使用者按下「確定」後才會執行。
+- **官方工具數位簽章驗證**：下載 `GamingRepairTool.exe` 後會先驗證 Microsoft 數位簽章有效才允許啟動；若驗證未通過會立即刪除暫存檔並中止執行。
+- **純本機唯讀檢查**：不修改系統登錄檔、不介入遊戲記憶體或任何反作弊機制。
 
 ---
 
-## 13. 授權資訊
+## 12. 授權資訊
 
-本專案之授權條款尚未最終確認；待專案擁有者確認授權類型後，將於此處補充正式授權說明。
+本專案之授權條款待專案擁有者最終確認後補充於此處。
